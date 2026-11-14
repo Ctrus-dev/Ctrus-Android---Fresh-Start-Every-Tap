@@ -579,6 +579,10 @@ the hidden app-op 10008 by reflection; when it's off it gates starts like Access
 sheet, Settings row, `ScheduleReceiver` skip + notification). Not Xiaomi or unreadable → no-op.
 Switchly (reviewed for this) can't detect it either; it only shows per-brand instructions.
 **No persistent/foreground-service notification as a keep-alive** — the user rejected it.
+**Battery optimization keeps the direct prompt** (`ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` +
+`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` in the manifest), the user's call (2026-11-14), even though
+Play only allows it when the core function needs it. Switch to `ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS`
+(no permission, the system list) and drop the permission only if Google rejects it.
 Other brands get `OemBackgroundGuide` (Xiaomi, Huawei/Honor, Oppo/Realme/OnePlus, Vivo/iQOO,
 Samsung, Asus, Tecno/Infinix/itel, and a generic guide for the rest; none on Pixel). The non-Xiaomi
 managers it opens are never blocked outside Child Mode, but stay blockable in it, since a child could
