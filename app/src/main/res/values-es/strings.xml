@@ -46,7 +46,7 @@
     <string name="home_menu_edit">Editar</string>
     <string name="home_menu_stop">Detener</string>
     <string name="home_menu_start">Iniciar</string>
-    <string name="home_first_session_hint">Mantén pulsado tu perfil para empezar la sesión. Tócalo mientras esté activo para ver las opciones de detener, emergencia y descanso.</string>
+    <string name="home_first_session_hint">Mantén pulsado el nombre de tu perfil durante 2s para empezar la sesión. Tócalo mientras esté activo para ver las opciones de detener, emergencia y descanso.</string>
     <string name="home_launcher_start">Mantén pulsado para empezar</string>
     <string name="manage_title">Perfiles</string>
     <string name="manage_close_content_description">Cerrar</string>
@@ -503,7 +503,7 @@
     <string name="tamper_clear_title">¿Borrar el registro de intentos?</string>
     <string name="tamper_clear_body">Se borran todas las entradas. No se puede deshacer.</string>
     <string name="home_hint_schedule_only">Tu perfil empieza solo a la hora programada. Tócalo mientras esté activo para ver las opciones de detener, emergencia y descanso.</string>
-    <string name="home_hint_schedule_mixed">Mantén pulsado tu perfil para empezar la sesión, o espera a la hora programada. Tócalo mientras esté activo para ver las opciones de detener, emergencia y descanso.</string>
+    <string name="home_hint_schedule_mixed">Mantén pulsado el nombre de tu perfil durante 2s para empezar la sesión, o espera a la hora programada. Tócalo mientras esté activo para ver las opciones de detener, emergencia y descanso.</string>
     <string name="tag_default_name">Ctrus %1$d</string>
 
     <!-- Alarm mode (spec D) and the attempt log's details (D12.4) -->

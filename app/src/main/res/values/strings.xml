@@ -46,7 +46,7 @@
     <string name="home_menu_edit">Edit</string>
     <string name="home_menu_stop">Stop</string>
     <string name="home_menu_start">Start</string>
-    <string name="home_first_session_hint">Press and hold your profile to start the session. Tap it while it\'s active to access the stop, emergency and break options.</string>
+    <string name="home_first_session_hint">Press and hold your profile\'s name for 2s to start the session. Tap it while it\'s active to access the stop, emergency and break options.</string>
     <string name="home_launcher_start">Hold to Start</string>
     <string name="manage_title">Profiles</string>
     <string name="manage_close_content_description">Close</string>
@@ -504,7 +504,7 @@
     <string name="tamper_clear_title">Clear the attempt log?</string>
     <string name="tamper_clear_body">Every entry is deleted. This can\'t be undone.</string>
     <string name="home_hint_schedule_only">Your profile starts on its own at its scheduled time. Tap it while it\'s active to access the stop, emergency and break options.</string>
-    <string name="home_hint_schedule_mixed">Press and hold your profile to start the session, or wait for its scheduled time. Tap it while it\'s active to access the stop, emergency and break options.</string>
+    <string name="home_hint_schedule_mixed">Press and hold your profile\'s name for 2s to start the session, or wait for its scheduled time. Tap it while it\'s active to access the stop, emergency and break options.</string>
     <string name="tag_default_name">Ctrus %1$d</string>
 
     <!-- Alarm mode (spec D) and the attempt log's details (D12.4) -->
