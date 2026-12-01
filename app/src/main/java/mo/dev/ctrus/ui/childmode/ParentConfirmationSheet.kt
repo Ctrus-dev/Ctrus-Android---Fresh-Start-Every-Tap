@@ -52,7 +52,6 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
@@ -381,7 +380,6 @@ private fun LockText(remainingSeconds: Float) {
 @Composable
 private fun RecoveryKeyField(value: String, onValueChange: (String) -> Unit, enabled: Boolean) {
     val style = TextStyle(
-        fontFamily = FontFamily.Monospace,
         fontSize = 20.sp,
         textAlign = TextAlign.Center,
         color = MaterialTheme.colorScheme.onSurface,

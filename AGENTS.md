@@ -335,7 +335,9 @@ visit.** Three related issues in `model3d/`:
   angled away from that single light dropped close to half brightness — reads dark/muddy compared
   to SceneKit's soft, even default lighting rig on iOS. Added a second, weaker fill light from
   roughly the opposite side and raised the floor to 0.6 (still clamped to 1.0), in
-  `CtrusModelGlRenderer`'s fragment shader.
+  `CtrusModelGlRenderer`'s fragment shader. Since iOS 960eb15 both platforms use the website's shader instead
+  (key light top right, fill bottom left, faint highlight, 0.74 ambient), and pastel backgrounds use
+  the brand hex values (`ThemeColorOption.pastel`) rather than a computed tint.
 - *Slow every time, not just once*: `onSurfaceCreated` re-read and float-parsed the ~3MB OBJ text
   from the asset file from scratch on every single surface creation — and Compose Navigation
   disposes+recreates the `GLSurfaceView` (a fresh `onSurfaceCreated` call) every time Home leaves
@@ -460,7 +462,10 @@ or later from Settings. Pieces, all in `childmode/` and `ui/childmode/`:
   same boot whose last exit was a user force stop (API 30+ `ApplicationExitInfo`), or a skipped
   boot such as safe mode, but not an ordinary reboot or the system killing it; iOS dropped this
   entry as unused there, Android keeps it on purpose), `clockChanged` (`clockWatch` TrustedClock,
-  >5 min), `pinLockout`. `permissionRevoked` reads "Some permissions may have been turned off"
+  >5 min), `pinLockout`, and (iOS 960eb15) Alarm mode's permissions going from on to off, checked on app resume
+  and only while a scheduled Alarm mode profile exists: `alarmAccessRevoked` (Alarms & reminders),
+  `lockScreenAlarmTurnedOff` (full-screen notifications / MIUI "Show on Lock screen", for iOS's Live Activities)
+  and `notificationsTurnedOff` (for iOS's Time Sensitive notifications). `permissionRevoked` reads "Some permissions may have been turned off"
   (iOS 481aefa). A red pill on Home, hidden while the permissions pill shows. Parents' Ctrus are
   deleted with a red trash button, hidden for the last one (iOS 9b780d3).
 - `ParentGuardActivity`: during a Child Mode session the service puts the parent confirmation
@@ -525,7 +530,7 @@ ending the session. Never ends on a timer (`durationInHours` always null); break
   "hh:mm"/"HH:mm" time with no AM/PM, the profile name, and one track with a theme-coloured pill
   dragged left to Snooze or right to "Open Ctrus" (the spec's iOS 26.0 stop-button text). With
   snooze off (the Pixel can't turn it off, so nothing to copy) the snooze half goes: a shorter,
-  centred track with the pill at its start and "Open Ctrus" after it. Vibration is an 800 ms pulse asked for every 1.5 s from `AlarmService`: one
+  centred track with the pill at its start and "Open Ctrus" after it. Vibration is a 1 s full-strength pulse asked for every 2 s from `AlarmService` (iOS 960eb15 copies the system "Alert" vibration): one
   repeating waveform was cancelled by the system when the alarm screen closed (POCO), leaving only
   the sound. While it rings, `AlarmService` brings it back 3 s after it's left
   (Home, Back, power button) unless Ctrus itself is on screen or the slide is still unlocking

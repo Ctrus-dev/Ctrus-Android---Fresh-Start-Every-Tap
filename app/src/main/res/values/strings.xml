@@ -561,6 +561,15 @@
     <string name="tamper_clock_changed_advice">Ctrus times sessions by the real time that has passed, so this doesn\'t end them sooner. Check that the time is set automatically in Settings › System › Date &amp; time.</string>
     <string name="tamper_pin_lockout_explanation">Someone entered the wrong parent code 5 times in a row, so entering it was locked for a while.</string>
     <string name="tamper_pin_lockout_advice">If it wasn\'t you, your child may be trying to guess the code. If you think they know it, change it in Child Mode settings.</string>
+    <string name="tamper_alarm_access_revoked">Alarms turned off</string>
+    <string name="tamper_alarm_access_revoked_explanation">Ctrus\'s Alarms &amp; reminders permission was turned off in Settings. While it\'s off, Alarm mode\'s alarm can\'t ring.</string>
+    <string name="tamper_alarm_access_revoked_advice">Open Ctrus and turn Alarms &amp; reminders back on so the alarm rings again.</string>
+    <string name="tamper_lock_screen_alarm_off">Alarm on the lock screen turned off</string>
+    <string name="tamper_lock_screen_alarm_off_explanation">Ctrus\'s full-screen notifications (on Xiaomi, “Show on Lock screen”) were turned off. While they\'re off, Alarm mode\'s alarm can\'t show on the lock screen.</string>
+    <string name="tamper_lock_screen_alarm_off_advice">Turn them back on in Settings › Apps › Ctrus so the alarm shows again.</string>
+    <string name="tamper_notifications_off">Notifications turned off</string>
+    <string name="tamper_notifications_off_explanation">Ctrus\'s notifications were turned off. Alarm mode\'s alarm comes up through one, so without them it can\'t show.</string>
+    <string name="tamper_notifications_off_advice">Turn notifications back on in Settings › Apps › Ctrus › Notifications.</string>
     <plurals name="alarm_snooze_minutes">
         <item quantity="one">%1$d minute</item>
         <item quantity="other">%1$d minutes</item>

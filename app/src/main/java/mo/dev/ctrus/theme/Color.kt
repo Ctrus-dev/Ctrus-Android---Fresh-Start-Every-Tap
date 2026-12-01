@@ -2,34 +2,27 @@ package mo.dev.ctrus.theme
 
 import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
 import mo.dev.ctrus.R
-import android.graphics.Color as AndroidColor
 
 /**
  * Mirrors ThemeManager.availableColors on iOS (Ctrus/Utils/ThemeManager.swift).
  * The iOS values are Display P3; these are the closest sRGB approximation, matching
  * the app icon fills, so keep both in sync if the palette ever changes.
  */
-enum class ThemeColorOption(@StringRes val displayNameRes: Int, val color: Color) {
-    Orange(R.string.color_orange, Color(0xFFFF9016)),
-    Lemon(R.string.color_lemon, Color(0xFFFEC600)),
-    Lime(R.string.color_lime, Color(0xFF00AE42)),
+enum class ThemeColorOption(@StringRes val displayNameRes: Int, val color: Color, val pastel: Color) {
+    Orange(R.string.color_orange, Color(0xFFFF9016), Color(0xFFFFECD6)),
+    Lemon(R.string.color_lemon, Color(0xFFFEC600), Color(0xFFFFF6D6)),
+    Lime(R.string.color_lime, Color(0xFF00AE42), Color(0xFFD6FFE6)),
 }
 
 val DefaultThemeColorOption = ThemeColorOption.Orange
 
 /**
- * Equivalent of ThemeManager.pastelBackground: same hue, desaturated and near-white,
- * used for pastel screens (Home/Intro-style surfaces).
+ * Equivalent of ThemeManager.pastelBackground, used for pastel screens (Home/Intro-style
+ * surfaces): the brand's own pastel hex for each theme color (iOS 960eb15), not a computed tint.
  */
-fun pastelBackground(color: Color): Color {
-    val hsv = FloatArray(3)
-    AndroidColor.colorToHSV(color.toArgb(), hsv)
-    hsv[1] *= 0.22f
-    hsv[2] = 0.99f
-    return Color(AndroidColor.HSVToColor(hsv))
-}
+fun pastelBackground(color: Color): Color =
+    (ThemeColorOption.entries.firstOrNull { it.color == color } ?: DefaultThemeColorOption).pastel
 
 /**
  * Mirrors Color.fixedLightPrimaryText / fixedLightSecondaryText in ThemeManager.swift:

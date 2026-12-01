@@ -560,6 +560,15 @@
     <string name="tamper_clock_changed_advice">Ctrus mide las sesiones con el tiempo real transcurrido, así que esto no las termina antes. Comprueba que la hora se ajusta automáticamente en Ajustes › Sistema › Fecha y hora.</string>
     <string name="tamper_pin_lockout_explanation">Alguien introdujo un código parental incorrecto 5 veces seguidas, así que se bloqueó durante un tiempo.</string>
     <string name="tamper_pin_lockout_advice">Si no fuiste tú, puede que estén intentando adivinar el código. Si crees que lo saben, cámbialo en los ajustes del Modo Infantil.</string>
+    <string name="tamper_alarm_access_revoked">Alarmas desactivadas</string>
+    <string name="tamper_alarm_access_revoked_explanation">El permiso Alarmas y recordatorios de Ctrus se desactivó en Ajustes. Mientras esté desactivado, la alarma del modo Despertador no puede sonar.</string>
+    <string name="tamper_alarm_access_revoked_advice">Abre Ctrus y vuelve a activar Alarmas y recordatorios para que la alarma vuelva a sonar.</string>
+    <string name="tamper_lock_screen_alarm_off">Alarma en la pantalla bloqueada desactivada</string>
+    <string name="tamper_lock_screen_alarm_off_explanation">Se desactivaron las notificaciones a pantalla completa de Ctrus (en Xiaomi, “Mostrar en pantalla de bloqueo”). Mientras estén desactivadas, la alarma del modo Despertador no puede aparecer en la pantalla bloqueada.</string>
+    <string name="tamper_lock_screen_alarm_off_advice">Vuelve a activarlas en Ajustes › Aplicaciones › Ctrus para que la alarma vuelva a aparecer.</string>
+    <string name="tamper_notifications_off">Notificaciones desactivadas</string>
+    <string name="tamper_notifications_off_explanation">Se desactivaron las notificaciones de Ctrus. La alarma del modo Despertador aparece a través de una, así que sin ellas no puede aparecer.</string>
+    <string name="tamper_notifications_off_advice">Vuelve a activar las notificaciones en Ajustes › Aplicaciones › Ctrus › Notificaciones.</string>
     <plurals name="alarm_snooze_minutes">
         <item quantity="one">%1$d minuto</item>
         <item quantity="many">%1$d minutos</item>

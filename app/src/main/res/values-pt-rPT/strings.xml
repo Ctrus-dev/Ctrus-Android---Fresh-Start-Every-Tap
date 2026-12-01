@@ -560,6 +560,15 @@
     <string name="tamper_clock_changed_advice">O Ctrus mede as sessões com o tempo real que passou, por isso isto não as termina mais cedo. Confirma que a hora é definida automaticamente em Definições › Sistema › Data e hora.</string>
     <string name="tamper_pin_lockout_explanation">Alguém introduziu um código dos pais errado 5 vezes seguidas, por isso ficou bloqueado durante algum tempo.</string>
     <string name="tamper_pin_lockout_advice">Se não foste tu, a criança pode estar a tentar adivinhar o código. Se achas que já o sabe, muda-o nas definições do Modo Criança.</string>
+    <string name="tamper_alarm_access_revoked">Alarmes desligados</string>
+    <string name="tamper_alarm_access_revoked_explanation">A permissão Alarmes e lembretes do Ctrus foi desligada nas Definições. Enquanto estiver desligada, o alarme do modo Despertador não consegue tocar.</string>
+    <string name="tamper_alarm_access_revoked_advice">Abre o Ctrus e volta a ligar Alarmes e lembretes para o alarme voltar a tocar.</string>
+    <string name="tamper_lock_screen_alarm_off">Alarme no ecrã bloqueado desligado</string>
+    <string name="tamper_lock_screen_alarm_off_explanation">As notificações em ecrã inteiro do Ctrus (na Xiaomi, “Mostrar no ecrã de bloqueio”) foram desligadas. Enquanto estiverem desligadas, o alarme do modo Despertador não consegue aparecer no ecrã bloqueado.</string>
+    <string name="tamper_lock_screen_alarm_off_advice">Volta a ligá-las em Definições › Apps › Ctrus para o alarme voltar a aparecer.</string>
+    <string name="tamper_notifications_off">Notificações desligadas</string>
+    <string name="tamper_notifications_off_explanation">As notificações do Ctrus foram desligadas. O alarme do modo Despertador aparece através de uma, por isso sem elas não consegue aparecer.</string>
+    <string name="tamper_notifications_off_advice">Volta a ligar as notificações em Definições › Apps › Ctrus › Notificações.</string>
     <plurals name="alarm_snooze_minutes">
         <item quantity="one">%1$d minuto</item>
         <item quantity="many">%1$d minutos</item>

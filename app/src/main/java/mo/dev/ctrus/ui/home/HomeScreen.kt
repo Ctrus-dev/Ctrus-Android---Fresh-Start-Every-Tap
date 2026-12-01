@@ -94,7 +94,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -652,7 +651,7 @@ private fun BalloonHeader(
 /**
  * Fills the exact same 118x62 slot [ProfileUsageMiniBarChart] occupies when inactive. The
  * [AutoSizeText] is required, not decorative: at a fixed 8-character "00:00:00" width, a bold
- * monospaced clock this size doesn't reliably fit next to the icon in that slot — it needs to
+ * clock this size doesn't reliably fit next to the icon in that slot — it needs to
  * shrink instead of overflowing past the card's edge into the "…" menu beside it.
  */
 @Composable
@@ -671,7 +670,7 @@ private fun SessionTimeAccessory(displaySeconds: Double, isBreakActive: Boolean,
         AutoSizeText(
             text = DateFormatters.formatDurationClock(displaySeconds),
             color = themeColor,
-            style = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace),
+            style = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Bold, fontFeatureSettings = "tnum"),
             minFontSize = 11.sp,
             textAlign = TextAlign.Start,
             modifier = Modifier.weight(1f, fill = false),
@@ -763,7 +762,7 @@ private fun AccessoryClockRow(icon: ImageVector, seconds: Double, fontSize: andr
         AutoSizeText(
             text = DateFormatters.formatDurationClock(maxOf(0.0, seconds)),
             color = color,
-            style = TextStyle(fontSize = fontSize, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace),
+            style = TextStyle(fontSize = fontSize, fontWeight = FontWeight.Bold, fontFeatureSettings = "tnum"),
             minFontSize = 10.sp,
             textAlign = TextAlign.Start,
             modifier = Modifier.weight(1f, fill = false),
