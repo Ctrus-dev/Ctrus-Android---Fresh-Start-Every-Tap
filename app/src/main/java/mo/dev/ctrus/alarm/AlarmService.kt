@@ -33,7 +33,7 @@ import java.time.ZoneId
 
 /**
  * Plays Alarm mode's alarm (spec D5.2): the tone in a loop on the alarm stream and a vibration
- * every 1.5 s (or just the vibration for "Vibrate only"), with a notification whose full-screen
+ * every 2 s (or just the vibration for "Vibrate only"), with a notification whose full-screen
  * intent puts [AlarmActivity] over the lock screen.
  *
  * Keeps ringing whether the app or the alarm screen is open or not, until the session ends or the
@@ -140,9 +140,10 @@ class AlarmService : Service() {
             .also { getSystemService(AudioManager::class.java).requestAudioFocus(it) }
     }
 
-    // The system alarm vibrates alongside its sound, so this does too: a pulse every 1.5 s,
-    // each one asked for anew. One repeating waveform got cancelled by the system once the
-    // alarm screen was closed (seen on the POCO), leaving only the sound.
+    // The system alarm vibrates alongside its sound, so this does too, like iOS (960eb15) copies
+    // its "Alert" vibration: a second at full strength every 2 s, each one asked for anew.
+    // One repeating waveform got cancelled by the system once the alarm screen was closed (seen
+    // on the POCO), leaving only the sound.
     private fun startVibration() {
         vibrationJob?.cancel()
         vibrationJob = scope.launch {
@@ -267,7 +268,7 @@ class AlarmService : Service() {
         private const val NOTIFICATION_ID = 0x416c_726d
         private const val REOPEN_NOTIFICATION_ID = NOTIFICATION_ID + 1
         private const val BRING_BACK_AFTER_MILLIS = 3_000L
-        private const val VIBRATION_PERIOD_MILLIS = 1_500L
+        private const val VIBRATION_PERIOD_MILLIS = 2_000L
 
         @Volatile
         var isRunning = false

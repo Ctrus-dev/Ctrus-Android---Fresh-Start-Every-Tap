@@ -5,7 +5,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.filled.RemoveModerator
 import androidx.compose.material.icons.filled.StopCircle
 import androidx.compose.material.icons.filled.HistoryToggleOff
+import androidx.compose.material.icons.filled.AlarmOff
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.NotificationsOff
+import androidx.compose.material.icons.filled.ScreenLockPortrait
 import androidx.compose.ui.res.pluralStringResource
 import mo.dev.ctrus.childmode.TamperLogEntry
 import mo.dev.ctrus.ui.settings.SettingsSection
@@ -62,7 +65,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -383,7 +385,6 @@ private fun NewRecoveryKeyPage(themeColor: Color, onDone: () -> Unit) {
                 SelectionContainer {
                     Text(
                         ParentCredentials.formattedRecoveryKey(key),
-                        fontFamily = FontFamily.Monospace,
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 26.sp,
                         textAlign = TextAlign.Center,
@@ -516,6 +517,9 @@ private fun tamperIcon(kind: TamperLogEntry.Kind): ImageVector = when (kind) {
     TamperLogEntry.Kind.APP_STOPPED -> Icons.Filled.StopCircle
     TamperLogEntry.Kind.CLOCK_CHANGED -> Icons.Filled.HistoryToggleOff
     TamperLogEntry.Kind.PIN_LOCKOUT -> Icons.Filled.Lock
+    TamperLogEntry.Kind.ALARM_ACCESS_REVOKED -> Icons.Filled.AlarmOff
+    TamperLogEntry.Kind.LOCK_SCREEN_ALARM_TURNED_OFF -> Icons.Filled.ScreenLockPortrait
+    TamperLogEntry.Kind.NOTIFICATIONS_TURNED_OFF -> Icons.Filled.NotificationsOff
 }
 
 /** The entry's specifics in a line (D12.4): how far the date moved, or how long the code was locked. */

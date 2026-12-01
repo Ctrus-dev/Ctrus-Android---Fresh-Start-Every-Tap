@@ -75,8 +75,8 @@ object AlarmSounds {
             context.getSystemService(Vibrator::class.java)
         }
 
-    /** One of the ringing alarm's pulses; [AlarmService] asks for one every 1.5 s. */
-    fun vibratePulse(context: Context) = vibrate(context, VibrationEffect.createOneShot(800, VibrationEffect.DEFAULT_AMPLITUDE))
+    /** One of the ringing alarm's pulses; [AlarmService] asks for one every 2 s. */
+    fun vibratePulse(context: Context) = vibrate(context, VibrationEffect.createOneShot(1_000, 255))
 
     /** Vibrates once as an alarm, so it still does on silent ("Vibrate only" when chosen). */
     fun vibrate(context: Context) = vibrate(context, VibrationEffect.createOneShot(500, VibrationEffect.DEFAULT_AMPLITUDE))

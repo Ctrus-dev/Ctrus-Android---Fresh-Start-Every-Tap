@@ -300,6 +300,14 @@ private fun CtrusNavHost(
                         ChildModeStore.logTamper(TamperLogEntry.Kind.PERMISSION_REVOKED)
                     }
                     if (ChildModeStore.isChildMode) ChildModeStore.checkForClockChange()
+                    // And Alarm mode's own permissions (iOS 960eb15), whenever an alarm depends on them.
+                    ChildModeStore.notePermissions(
+                        alarmAccess = ExactAlarmPermissionUtil.isGranted(context),
+                        lockScreenAlarm = AlarmPermissionUtil.fullScreenAllowed(context) && XiaomiLockScreenUtil.isGranted(context),
+                        notifications = AlarmPermissionUtil.notificationsAllowed(context),
+                        hasAlarmProfiles = app.profileRepository.getAll()
+                            .any { WakeAlarmManager.isAlarmProfile(it) && it.schedule?.isActive == true },
+                    )
                     ChildSessionLimit.sync(app)
                     // Alarm mode (spec D4, D6.4, D8): catch up on a session the system didn't
                     // start, bring every alarm in line, and ring again if it's due.
