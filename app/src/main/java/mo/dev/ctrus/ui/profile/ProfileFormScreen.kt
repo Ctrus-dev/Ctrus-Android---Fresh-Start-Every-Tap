@@ -203,6 +203,14 @@ fun ProfileFormScreen(
                     StrategyFields(draft, { draft = it }, availableStrategies, disabled)
                 }
             }
+            // Ctrus NFC's End Time section, right under Strategy (iOS 5db26b4).
+            if (draft.useEndTime) {
+                item {
+                    SettingsSection(title = stringResource(R.string.end_time_title)) {
+                        EndTimeFields(draft, { draft = it }, disabled)
+                    }
+                }
+            }
             // Matches BlockedProfileView.swift: the Schedule section sits right under Strategy,
             // and only exists while "Schedule + Ctrus NFC" is the selected mode.
             if (draft.useSchedule) {

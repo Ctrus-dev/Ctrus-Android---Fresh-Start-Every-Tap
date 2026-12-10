@@ -364,8 +364,8 @@ private val WeekdayBubbleSize = 42.dp
 
 /**
  * Port of BlockedProfileFormSections.swift's `BlockedProfileScheduleFields`: one row of circular
- * weekday toggles (theme-colored when selected), a start-time row, and a Duration row
- * (Indefinite or 1–4 hours) — see [mo.dev.ctrus.data.ProfileSchedule].
+ * weekday toggles (theme-colored when selected) and a start-time row. No duration since iOS
+ * 5db26b4 — see [mo.dev.ctrus.data.ProfileSchedule].
  */
 @Composable
 fun ScheduleFields(draft: ProfileDraft, onDraftChange: (ProfileDraft) -> Unit, disabled: Boolean) {
@@ -442,10 +442,10 @@ fun ScheduleFields(draft: ProfileDraft, onDraftChange: (ProfileDraft) -> Unit, d
     SettingsDivider()
     if (draft.useAlarm) {
         AlarmFields(draft, onDraftChange, disabled, onPickEndTime = { showEndTimePicker = true })
-    } else {
-        ScheduleDurationRow(draft, onDraftChange, disabled)
-        // Child Mode caps every session at 24 hours, so it says so right here.
-        if (ChildModeStore.isChildMode) ChildModeSessionLimitNote()
+    } else if (ChildModeStore.isChildMode) {
+        // Schedule mode has no duration (iOS 5db26b4): it runs until the Ctrus is scanned. Child
+        // Mode still caps every session at 24 hours, so it says so right here.
+        ChildModeSessionLimitNote()
     }
 
     // A one-time alarm has no later sessions to skip.
@@ -485,6 +485,55 @@ fun ScheduleFields(draft: ProfileDraft, onDraftChange: (ProfileDraft) -> Unit, d
         )
     }
 }
+
+/**
+ * Port of `BlockedProfileEndTimeFields` (iOS 5db26b4): Ctrus NFC's optional end time, in its own
+ * section once the mode is picked. The session also stops on its own at that time.
+ */
+@Composable
+fun EndTimeFields(draft: ProfileDraft, onDraftChange: (ProfileDraft) -> Unit, disabled: Boolean) {
+    val context = LocalContext.current
+    var showPicker by remember { mutableStateOf(false) }
+    CustomToggleRow(
+        title = stringResource(R.string.end_time_toggle),
+        description = stringResource(R.string.end_time_toggle_desc),
+        checked = draft.endsAtTime,
+        enabled = !disabled,
+        onCheckedChange = { onDraftChange(draft.copy(endsAtTime = it)) },
+    )
+    if (draft.endsAtTime) {
+        SettingsDivider()
+        SettingsRow(
+            title = stringResource(R.string.end_time_title),
+            onClick = if (disabled) null else ({ showPicker = true }),
+            trailing = {
+                Text(
+                    DateFormatters.formatTimeOfDay(context, draft.endHour, draft.endMinute),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            },
+        )
+    }
+    if (showPicker) {
+        CtrusTimePickerDialog(
+            initialHour = draft.endHour,
+            initialMinute = draft.endMinute,
+            is24Hour = android.text.format.DateFormat.is24HourFormat(context),
+            onDismiss = { showPicker = false },
+            onConfirm = { hour, minute ->
+                onDraftChange(draft.copy(endHour = hour, endMinute = minute))
+                showPicker = false
+            },
+        )
+    }
+}
+
+/** The review's End Time line: the time, or "With your Ctrus". */
+@Composable
+fun endTimeSummary(draft: ProfileDraft): String =
+    if (draft.endsAtTime) DateFormatters.formatTimeOfDay(LocalContext.current, draft.endHour, draft.endMinute)
+    else stringResource(R.string.end_time_with_ctrus)
 
 /** "Mon–Fri" in the phone's language, starting on its first day of the week. */
 @Composable
@@ -662,51 +711,9 @@ private fun MinutesMenuRow(title: String, selected: Int, options: List<Int>, dis
     )
 }
 
-@Composable
-fun scheduleDurationText(hours: Int?): String =
-    if (hours == null) stringResource(R.string.field_schedule_duration_indefinite)
-    else pluralStringResource(R.plurals.field_schedule_duration_hours, hours, hours)
-
 /**
- * iOS's Duration `Picker`, drawn as a plain label + value row (as iOS itself had to, so the label
- * shows in both creation and edit). Tapping it opens a menu of Indefinite / 1–4 hours.
- */
-@Composable
-private fun ScheduleDurationRow(draft: ProfileDraft, onDraftChange: (ProfileDraft) -> Unit, disabled: Boolean) {
-    var expanded by remember { mutableStateOf(false) }
-    SettingsRow(
-        title = stringResource(R.string.field_schedule_duration),
-        onClick = if (disabled) null else ({ expanded = true }),
-        trailing = {
-            Box {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(scheduleDurationText(draft.scheduleDurationHours), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Icon(Icons.Filled.UnfoldMore, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
-                }
-                DropdownMenu(
-                    expanded = expanded,
-                    onDismissRequest = { expanded = false },
-                    shape = RoundedCornerShape(20.dp),
-                ) {
-                    (listOf<Int?>(null) + ProfileSchedule.AVAILABLE_DURATIONS_IN_HOURS).forEach { hours ->
-                        DropdownMenuItem(
-                            text = { Text(scheduleDurationText(hours)) },
-                            trailingIcon = if (hours == draft.scheduleDurationHours) ({ Icon(Icons.Filled.Check, contentDescription = null) }) else null,
-                            onClick = {
-                                onDraftChange(draft.copy(scheduleDurationHours = hours))
-                                expanded = false
-                            },
-                        )
-                    }
-                }
-            }
-        },
-    )
-}
-
-/**
- * "Su Mo · 9:00 · Indefinite" — Schedule.swift's `summaryText`. Alarm mode shows the end time in
- * the duration's place: "Su Mo Tu · 23:00 → 07:00", or "Once · 23:00 → 07:00" (spec D3.4).
+ * "Su Mo · 9:00" — Schedule.swift's `summaryText`. Alarm mode adds the end time: "Su Mo Tu ·
+ * 23:00 → 07:00", or "Once · 23:00 → 07:00" (spec D3.4).
  */
 @Composable
 fun scheduleSummary(draft: ProfileDraft): String {
@@ -719,7 +726,7 @@ fun scheduleSummary(draft: ProfileDraft): String {
         return days.joinToString(" ") + " · " + range
     }
     val days = ProfileSchedule.DISPLAY_ORDER.filter { it in draft.scheduleDays }.map { stringResource(it.shortLabelRes()) }
-    return days.joinToString(" ") + " · " + start + " · " + scheduleDurationText(draft.scheduleDurationHours)
+    return days.joinToString(" ") + " · " + start
 }
 
 /** The review's Snooze line (spec D3.5): "9 minutes", or "Disabled". */

@@ -300,14 +300,9 @@ private fun CtrusNavHost(
                         ChildModeStore.logTamper(TamperLogEntry.Kind.PERMISSION_REVOKED)
                     }
                     if (ChildModeStore.isChildMode) ChildModeStore.checkForClockChange()
-                    // And Alarm mode's own permissions (iOS 960eb15), whenever an alarm depends on them.
-                    ChildModeStore.notePermissions(
-                        alarmAccess = ExactAlarmPermissionUtil.isGranted(context),
-                        lockScreenAlarm = AlarmPermissionUtil.fullScreenAllowed(context) && XiaomiLockScreenUtil.isGranted(context),
-                        notifications = AlarmPermissionUtil.notificationsAllowed(context),
-                        hasAlarmProfiles = app.profileRepository.getAll()
-                            .any { WakeAlarmManager.isAlarmProfile(it) && it.schedule?.isActive == true },
-                    )
+                    // And the alarms' permissions (iOS 960eb15), with what's still off for the
+                    // log's buttons and Home's pill (iOS 48ba661).
+                    mo.dev.ctrus.childmode.PermissionWatch.refresh(context, app.profileRepository.getAll())
                     ChildSessionLimit.sync(app)
                     // Alarm mode (spec D4, D6.4, D8): catch up on a session the system didn't
                     // start, bring every alarm in line, and ring again if it's due.
@@ -455,6 +450,7 @@ private fun CtrusNavHost(
     var childModeMessage by remember { mutableStateOf<String?>(null) }
     val tamperLog by ChildModeStore.tamperLogFlow.collectAsState()
     val tamperLogUnseen by ChildModeStore.tamperLogUnseenFlow.collectAsState()
+    val permissionsStillOff by mo.dev.ctrus.childmode.PermissionWatch.stillOff.collectAsState()
     fun endSessionConfirmedByParents() {
         coroutineScope.launch {
             orchestrator.endSessionConfirmedByParents()
@@ -579,6 +575,7 @@ private fun CtrusNavHost(
                             name = draft.name.trim(),
                             selectedPackages = draft.selectedPackages.toList(),
                             blockingStrategyId = draft.strategyId,
+                            strategyData = draft.strategyData,
                             domains = draft.domains,
                             physicalUnblockItems = draft.physicalUnblockItems,
                             enableAllowMode = draft.enableAllowMode,
@@ -1017,7 +1014,14 @@ private fun CtrusNavHost(
                 isAutostartGranted = isAutostartGranted,
                 isBackgroundPopupsGranted = isBackgroundPopupsGranted,
                 onPermissionsAlertTapped = { showPermissionsAlertSheet = true },
-                tamperEntry = tamperLog.lastOrNull()?.takeIf { isChildMode && tamperLogUnseen },
+                // Child Mode's pill (iOS 48ba661): anything turned off, now or since the log was
+                // last opened, comes first as "Some permissions may have been turned off";
+                // otherwise a new date change, force stop or wrong codes. The log has the rest.
+                tamperPillTitleRes = if (!isChildMode) null else {
+                    val unseen = ChildModeStore.unseenTamperEntries(tamperLog, tamperLogUnseen)
+                    if (permissionsStillOff.isNotEmpty() || unseen.any { it.type.isPermission }) R.string.tamper_permission_revoked
+                    else unseen.lastOrNull()?.type?.pillTitleRes
+                },
                 onTamperTapped = {
                     parentConfirmationRequest = ParentConfirmationRequest(R.string.parent_confirm_reason_log) { showTamperLog = true }
                 },

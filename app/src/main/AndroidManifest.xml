@@ -12,7 +12,9 @@
 
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.NFC" />
-    <uses-feature android:name="android.hardware.nfc" android:required="false" />
+    <!-- Every profile needs a Ctrus, so the app is only offered to phones with NFC (iOS 8e0af1f
+         requires the nfc capability for the same reason). -->
+    <uses-feature android:name="android.hardware.nfc" android:required="true" />
 
     <!-- Scheduled starts, reminders, Duration auto-stops and break ends must fire on time even in
          Doze ("Alarms & reminders"). Deliberately NOT USE_EXACT_ALARM: Google Play reserves that
@@ -74,6 +76,19 @@
           Icon art is the adaptive mipmap/ic_launcher_<color>[_round] set generated via Image Asset
           Studio (also reused for the in-app picker preview).
         -->
+        <!-- The home-screen widget: the Ctrus in the theme colour (iOS 48ba661). -->
+        <receiver
+            android:name=".widget.CtrusWidgetProvider"
+            android:exported="false"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_ctrus_info" />
+        </receiver>
+
         <activity-alias
             android:name=".OrangeIconAlias"
             android:targetActivity=".MainActivity"

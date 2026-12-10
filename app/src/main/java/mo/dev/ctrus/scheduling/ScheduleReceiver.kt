@@ -1,5 +1,6 @@
 package mo.dev.ctrus.scheduling
 
+import mo.dev.ctrus.data.fixedSessionDurationMillis
 import android.Manifest
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
@@ -140,12 +141,11 @@ class ScheduleReceiver : BroadcastReceiver() {
         val session = app.sessionRepository.find(sessionId) ?: return@withLock
         if (session.endTimeEpochMilli != null) return@withLock
         val profile = app.profileRepository.find(session.profileId) ?: return@withLock
-        if (profile.blockingStrategyId != StrategyIds.SCHEDULE || profile.schedule?.durationInHours == null) return@withLock
+        val duration = profile.fixedSessionDurationMillis(session.startTimeEpochMilli) ?: return@withLock
         // Child Mode ends sessions through ChildSessionLimit, which checks the real time passed
         // instead of trusting this wall-clock alarm.
         if (ChildModeStore.isChildMode) return@withLock
         // Early, because the date was moved forward: armed again for the real end.
-        val duration = profile.schedule?.automaticEndDurationMillis ?: return@withLock
         if (mo.dev.ctrus.util.SessionClock.now() < session.startTimeEpochMilli + duration) {
             app.scheduleAlarmScheduler.syncSessionEnd(session, profile)
             return@withLock

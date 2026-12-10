@@ -388,13 +388,18 @@ DeviceActivityCenter, and AlarmManager doesn't need one. Pieces:
   the device's 12h/24h setting), a Schedule step right after Method in the wizard, and a Schedule
   section under Strategy in Edit (both require at least one day). Switching to another mode clears
   the days. The Review screen shows "days · start time" only.
-- **Duration (iOS `b948925`)**: `ProfileSchedule.durationInHours` (null = Indefinite, or 1–4h).
-  Indefinite counts up and only stops via NFC. A fixed duration counts down
-  (`SessionTimeCalculator.expectedEndTime` = start + duration) and stops on its own:
-  `ScheduleAlarmScheduler.syncSessionEnd` arms a per-session `ACTION_END` alarm, driven by
-  `CtrusApp`'s active-session observer, and is
-  re-armed on boot. The iOS "clock counted down to 23:59" bug never existed here, because
-  Android never stored a technical end time; keep it that way and don't add one.
+- **No duration (iOS `5db26b4`)**: Schedule mode always runs until the Ctrus is scanned and its
+  clock counts up. The old 1–4 h `ProfileSchedule.durationInHours` is only kept so stored
+  schedules decode; it's ignored and dropped on the next save. Don't add a technical end time.
+- **Ctrus NFC end time (iOS `5db26b4`)**: an optional "Stop at a Set Time" (`EndTimeFields`: an
+  End Time section under Strategy in Edit, and an End step right after Method in the wizard, with
+  an End Time row in Review). Stored as `StrategyTimerData` JSON in the profile's `strategyData`.
+  `fixedSessionDurationMillis` gives a session's length from its own start (until the next
+  hh:mm, at least a minute), so nothing is written to the profile when it starts, unlike iOS. The
+  clock counts down to it (`SessionTimeCalculator.expectedEndTime`), and
+  `ScheduleAlarmScheduler.syncSessionEnd` arms a per-session `ACTION_END` alarm from `CtrusApp`'s
+  active-session observer, re-armed on boot and measured on `SessionClock`. In Child Mode,
+  `ChildSessionLimit.plan` ends it then instead. The Home hint adds a line while any profile has one.
 - The "starts in 5 minutes" reminder isn't shown while that profile's session is still running
   (an indefinite schedule can outlast its next start; iOS `aa4ca14`). iOS's other fixes from that
   period (`f5602f2` breaks/timers cut at 23:59:59; `651b631`/`ef95350` reminders wiped on session
@@ -462,11 +467,19 @@ or later from Settings. Pieces, all in `childmode/` and `ui/childmode/`:
   same boot whose last exit was a user force stop (API 30+ `ApplicationExitInfo`), or a skipped
   boot such as safe mode, but not an ordinary reboot or the system killing it; iOS dropped this
   entry as unused there, Android keeps it on purpose), `clockChanged` (`clockWatch` TrustedClock,
-  >5 min), `pinLockout`, and (iOS 960eb15) Alarm mode's permissions going from on to off, checked on app resume
-  and only while a scheduled Alarm mode profile exists: `alarmAccessRevoked` (Alarms & reminders),
-  `lockScreenAlarmTurnedOff` (full-screen notifications / MIUI "Show on Lock screen", for iOS's Live Activities)
-  and `notificationsTurnedOff` (for iOS's Time Sensitive notifications). `permissionRevoked` reads "Some permissions may have been turned off"
-  (iOS 481aefa). A red pill on Home, hidden while the permissions pill shows. Parents' Ctrus are
+  >5 min), `pinLockout`, and (iOS 960eb15) permissions going from on to off, checked on app
+  resume by `childmode/PermissionWatch`: `alarmAccessRevoked` (Alarms & reminders, while any profile
+  starts on a schedule), and while an Alarm mode profile exists `lockScreenAlarmTurnedOff`
+  (full-screen notifications / MIUI "Show on Lock screen", for iOS's Live Activities) and
+  `notificationsTurnedOff` (for iOS's Time Sensitive notifications). Anything still off with no
+  entry gets one again (`logIfMissing`). The log (iOS 48ba661) groups every permission entry into
+  one "Some Permissions May Have Been Turned Off" row with a page per case; an entry's page shows
+  what happened, when, and while it's still off an "Open Settings" button (Accessibility through
+  the disclosure). No icons, no advice section, titles in Title Case; wrong codes have no page;
+  Clear is disabled while anything is still off. Home shows one pill: in Child Mode the log's
+  ("Some permissions may have been turned off" while anything is off or a new permission entry
+  is unseen, else the newest unseen entry's sentence), then the permissions pill for what the log
+  doesn't cover (Xiaomi Autostart/pop-ups). Unseen entries are tracked by id. Parents' Ctrus are
   deleted with a red trash button, hidden for the last one (iOS 9b780d3).
 - `ParentGuardActivity`: during a Child Mode session the service puts the parent confirmation
   over Ctrus's own Accessibility page (matched by the service description) or App info
@@ -756,9 +769,17 @@ iOS). **Not yet visually verified on a device/emulator** — compiles clean, but
 looked at the rendered model yet; check on first run that it appears, rotates smoothly, and
 recolors correctly when the theme changes in Settings.
 
+**Widget (iOS `48ba661`)**: `widget/CtrusWidgetProvider`, a plain 2×2 `AppWidgetProvider` (no
+Glance): the Ctrus rendered from the 3D model (`drawable-nodpi/ctrus_3d_*.png`, copied from iOS's
+`CtrusWidget/Assets.xcassets/Ctrus3D*.imageset`) on the theme's pastel, with the launcher's corner
+radius on 12+. Tapping it opens the app; `ThemeManager.select` updates it, nothing else does.
+Verified on the emulator: added from the picker, opens the app, follows a theme change.
+
+**NFC is required** (`android.hardware.nfc` `required="true"`, iOS `8e0af1f`): Play doesn't offer
+the app to phones without NFC. Sideloading still works, so the no-NFC states stay.
+
 Still pending, in the order the plan tackles them next:
-- Home-screen widget (`androidx.glance`) and the ongoing-notification replacement for iOS's Live
-  Activity.
+- The ongoing-notification replacement for iOS's Live Activity.
 - Play In-App Review prompt.
 
 **`icon/`** — app-icon switching is real: `AppIconController.select` enables exactly one of four

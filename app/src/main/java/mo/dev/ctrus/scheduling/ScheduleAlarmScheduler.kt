@@ -1,5 +1,6 @@
 package mo.dev.ctrus.scheduling
 
+import mo.dev.ctrus.data.fixedSessionDurationMillis
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
@@ -42,15 +43,13 @@ class ScheduleAlarmScheduler(private val context: Context) {
     }
 
     /**
-     * Arms the automatic stop for [session] when it belongs to a "Schedule + Ctrus NFC" profile
-     * with a fixed duration. The stop time is start + duration, the same moment the clock counts
-     * down to (see SessionTimeCalculator.expectedEndTime), whether the session started on
-     * schedule or from the bubble. If that time has already passed (e.g. after a reboot), the
-     * alarm fires right away.
+     * Arms the automatic stop for [session] when its profile has a fixed end — a Ctrus NFC
+     * profile with an end time (iOS 5db26b4). The stop time is start + duration, the same moment
+     * the clock counts down to (see SessionTimeCalculator.expectedEndTime). If that time has
+     * already passed (e.g. after a reboot), the alarm fires right away.
      */
     fun syncSessionEnd(session: BlockedProfileSessionEntity, profile: BlockedProfileEntity) {
-        if (profile.blockingStrategyId != StrategyIds.SCHEDULE) return
-        val duration = profile.schedule?.automaticEndDurationMillis ?: return
+        val duration = profile.fixedSessionDurationMillis(session.startTimeEpochMilli) ?: return
         // Measured on SessionClock: moving the date forward doesn't end it early.
         val end = mo.dev.ctrus.util.SessionClock.toWallClock(session.startTimeEpochMilli + duration)
         arm(ScheduleReceiver.ACTION_END, session.id, end) {

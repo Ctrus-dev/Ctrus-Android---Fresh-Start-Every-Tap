@@ -1,5 +1,6 @@
 package mo.dev.ctrus.childmode
 
+import mo.dev.ctrus.data.fixedSessionDurationMillis
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
@@ -21,7 +22,7 @@ import java.time.ZonedDateTime
 
 /**
  * Port of iOS's ChildSessionLimit — Child Mode's automatic end (spec Part B, 8.3). Every session
- * stops after 24 hours at most, or sooner for a schedule's fixed duration, or 5 minutes before the
+ * stops after 24 hours at most, or sooner at a Ctrus NFC end time (iOS 5db26b4), or 5 minutes before the
  * same schedule's next session (which then starts on time with its own 24 hours).
  *
  * An exact alarm wakes [ScheduleReceiver] when the end is due. Alarms follow the phone's date, so
@@ -102,10 +103,10 @@ object ChildSessionLimit {
 
     fun plan(profile: BlockedProfileEntity, startedAt: Instant, zone: ZoneId = ZoneId.systemDefault()): Plan {
         var limit = MAX_SESSION_MILLIS
+        // Ctrus NFC with an end time ends then, counted in real time like the rest (iOS 5db26b4).
+        profile.fixedSessionDurationMillis(startedAt.toEpochMilli())?.let { limit = minOf(limit, it) }
         val schedule = profile.schedule?.takeIf { it.isActive && profile.blockingStrategyId in StrategyIds.SCHEDULED_IDS }
             ?: return Plan(limit, makesWayForNextSession = false)
-
-        schedule.automaticEndDurationMillis?.let { limit = minOf(limit, it) }
 
         // Still running when the same schedule's next session comes round: it ends at that
         // session's 5-minute reminder, and the new one starts on time. Unless that next one is

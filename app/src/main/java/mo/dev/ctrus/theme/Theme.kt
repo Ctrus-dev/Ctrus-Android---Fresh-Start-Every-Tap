@@ -21,7 +21,8 @@ private const val KEY_THEME_COLOR_NAME = "CtrusThemeColorName"
  * selected theme color, persisted like the iOS @AppStorage-backed property.
  */
 class ThemeManager private constructor(context: Context) {
-    private val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    private val appContext = context.applicationContext
+    private val prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
     var selectedColorOption by mutableStateOf(loadSavedOption())
         private set
@@ -29,6 +30,8 @@ class ThemeManager private constructor(context: Context) {
     fun select(option: ThemeColorOption) {
         selectedColorOption = option
         prefs.edit().putString(KEY_THEME_COLOR_NAME, option.name).apply()
+        // The widget shows the Ctrus in the theme colour (iOS 48ba661).
+        mo.dev.ctrus.widget.CtrusWidgetProvider.updateAll(appContext)
     }
 
     private fun loadSavedOption(): ThemeColorOption {

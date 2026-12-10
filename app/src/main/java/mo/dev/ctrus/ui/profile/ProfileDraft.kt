@@ -5,6 +5,8 @@ import mo.dev.ctrus.childmode.ChildTag
 import mo.dev.ctrus.data.BlockedProfileEntity
 import mo.dev.ctrus.data.PhysicalUnblockItem
 import mo.dev.ctrus.data.ProfileSchedule
+import mo.dev.ctrus.data.StrategyTimerData
+import mo.dev.ctrus.data.nfcEndTime
 import mo.dev.ctrus.strategy.StrategyIds
 import java.time.DayOfWeek
 import java.time.LocalTime
@@ -29,8 +31,10 @@ data class ProfileDraft(
     val scheduleDays: Set<DayOfWeek> = emptySet(),
     val scheduleStartHour: Int = 9,
     val scheduleStartMinute: Int = 0,
-    /** `null` = Indefinite (NFC-only stop). */
-    val scheduleDurationHours: Int? = null,
+    /** Ctrus NFC only (iOS 5db26b4): also stop on its own at [endHour]:[endMinute]. */
+    val endsAtTime: Boolean = false,
+    val endHour: Int = 18,
+    val endMinute: Int = 0,
     val allowSkip: Boolean = false,
     /** Alarm mode only (spec D2): the end time, which is when the alarm rings. */
     val alarmHour: Int = 7,
@@ -54,6 +58,13 @@ data class ProfileDraft(
 
     val useOneTimeAlarm: Boolean get() = useAlarm && isOneTimeAlarm
 
+    /** Mirrors BlockedProfileDraft.useEndTime: only Ctrus NFC has an end time. */
+    val useEndTime: Boolean get() = strategyId == StrategyIds.NFC
+
+    /** What Ctrus NFC stores in `strategyData`: its end time, or nothing to run until scanned. */
+    val strategyData: String?
+        get() = StrategyTimerData.forEndTime(LocalTime.of(endHour, endMinute).takeIf { useEndTime && endsAtTime })
+
     /** Mirrors BlockedProfileDraft.hasValidSchedule: the schedule step can be left / the profile saved. */
     val hasValidSchedule: Boolean
         get() = (useOneTimeAlarm || scheduleDays.isNotEmpty()) && (!useAlarm || hasValidAlarmTime)
@@ -62,12 +73,10 @@ data class ProfileDraft(
 
     /**
      * Mirrors BlockedProfileDraft.selectedStrategy's didSet: leaving Schedule/Alarm for another
-     * mode drops the chosen days, so no "ghost" schedule stays armed in the background; and Alarm
-     * mode never ends on a timer — the alarm does that.
+     * mode drops the chosen days, so no "ghost" schedule stays armed in the background.
      */
     fun withStrategy(id: String): ProfileDraft = when (id) {
-        StrategyIds.ALARM -> copy(strategyId = id, scheduleDurationHours = null)
-        StrategyIds.SCHEDULE -> copy(strategyId = id)
+        StrategyIds.ALARM, StrategyIds.SCHEDULE -> copy(strategyId = id)
         else -> copy(strategyId = id, scheduleDays = emptySet())
     }
 
@@ -89,7 +98,6 @@ data class ProfileDraft(
                 days = scheduleDays.map { it.value }.sorted(),
                 startHour = scheduleStartHour,
                 startMinute = scheduleStartMinute,
-                durationInHours = if (useAlarm) null else scheduleDurationHours,
                 alarmHour = alarmHour.takeIf { useAlarm },
                 alarmMinute = alarmMinute.takeIf { useAlarm },
                 alarmSound = alarmSound.takeIf { useAlarm },
@@ -129,7 +137,9 @@ fun BlockedProfileEntity.toDraft() = ProfileDraft(
     scheduleDays = schedule?.daysOfWeek.orEmpty(),
     scheduleStartHour = schedule?.startHour ?: 9,
     scheduleStartMinute = schedule?.startMinute ?: 0,
-    scheduleDurationHours = schedule?.durationInHours,
+    endsAtTime = nfcEndTime != null,
+    endHour = nfcEndTime?.hour ?: 18,
+    endMinute = nfcEndTime?.minute ?: 0,
     allowSkip = allowSkip,
     alarmHour = schedule?.alarmTime?.hour ?: 7,
     alarmMinute = schedule?.alarmTime?.minute ?: 0,
@@ -147,6 +157,8 @@ fun ProfileDraft.applyTo(profile: BlockedProfileEntity): BlockedProfileEntity = 
     name = name.trim(),
     selectedPackages = selectedPackages.toList(),
     blockingStrategyId = strategyId,
+    // A Schedule duration saved before it was dropped is cleared by rebuilding [schedule] here.
+    strategyData = strategyData,
     domains = domains,
     enableAllowMode = enableAllowMode,
     enableBrowserBlocking = enableBrowserBlocking,

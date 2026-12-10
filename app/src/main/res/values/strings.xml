@@ -249,7 +249,7 @@
     <string name="nfc_hold_near_tag">Tap the back of your phone on the Ctrus.</string>
     <string name="nfc_open_settings">Open Settings</string>
     <string name="strategy_nfc_name">Ctrus NFC</string>
-    <string name="strategy_nfc_description">You\'ll need your Ctrus to both start and end the session.</string>
+    <string name="strategy_nfc_description">Start the session with your Ctrus. End it with your Ctrus too, or choose a time for it to stop on its own.</string>
     <string name="strategy_nfc_manual_name">Manual + Ctrus NFC</string>
     <string name="strategy_nfc_manual_description">Start by pressing the session bubble in the app. You\'ll need your Ctrus to end it.</string>
     <string name="settings_title">Settings</string>
@@ -347,7 +347,7 @@
 
     <!-- Schedule + Ctrus NFC -->
     <string name="strategy_schedule_name">Schedule + Ctrus NFC</string>
-    <string name="strategy_schedule_description">Set the time and days of the week this profile should start automatically. You\'ll need your Ctrus to end it before time is up.</string>
+    <string name="strategy_schedule_description">Choose the days and time this profile starts on its own. It stays on until you end it with your Ctrus.</string>
     <string name="guided_step_schedule">Schedule</string>
     <string name="guided_intro_title_schedule">Set your schedule</string>
     <string name="guided_intro_desc_schedule">Choose the days of the week and start time this profile should turn on by itself.</string>
@@ -369,12 +369,6 @@
     <string name="schedule_skipped_notification_title">Couldn\'t Start</string>
     <string name="schedule_skipped_notification_body">%1$s didn\'t start because %2$s is still active.</string>
     <string name="schedule_skipped_notification_body_unknown">%1$s didn\'t start because another profile is still active.</string>
-    <string name="field_schedule_duration">Duration</string>
-    <string name="field_schedule_duration_indefinite">Indefinite</string>
-    <plurals name="field_schedule_duration_hours">
-        <item quantity="one">%1$d hour</item>
-        <item quantity="other">%1$d hours</item>
-    </plurals>
     <string name="home_next_start_today">Today at %1$s</string>
     <string name="home_next_start_tomorrow">Tomorrow at %1$s</string>
     <string name="error_schedule_manual_start">This profile starts on its own at its scheduled time — it can\'t be started manually.</string>
@@ -448,7 +442,7 @@
     <string name="mode_normal_subtitle">For your own phone.</string>
     <string name="mode_child_title">Child Mode</string>
     <string name="mode_child_subtitle">For your child\'s phone.</string>
-    <string name="child_pin_create">Choose a 6-digit parent code</string>
+    <string name="child_pin_create">Choose a 6-Digit Parent Code</string>
     <string name="child_pin_create_hint">It confirms changes and ends sessions when the parents\' Ctrus isn\'t at hand.</string>
     <string name="child_pin_again">Enter the code again</string>
     <string name="child_pin_again_hint">Type the same code to make sure it\'s right.</string>
@@ -458,16 +452,16 @@
     <string name="child_parent_tag_hint">The parents\' Ctrus ends any session, on every profile.</string>
     <string name="child_parent_tag_label">Parents\' Ctrus %1$d</string>
     <string name="child_parent_tag_scan">Tap the parents\' Ctrus</string>
-    <string name="child_parent_tag_add_another">Add another parents\' Ctrus</string>
-    <string name="child_recovery_title">Your recovery key</string>
+    <string name="child_parent_tag_add_another">Add Another Parents\' Ctrus</string>
+    <string name="child_recovery_title">Your Recovery Key</string>
     <string name="child_recovery_body">If you lose your Ctrus and forget the code, this key is the only way back. Take a photo or write it down. It won\'t be shown again.</string>
-    <string name="child_recovery_saved">I\'ve saved it</string>
-    <string name="parent_confirm_use_tag">Use the parents\' Ctrus</string>
-    <string name="parent_confirm_code">Parent code</string>
+    <string name="child_recovery_saved">I\'ve Saved It</string>
+    <string name="parent_confirm_use_tag">Use the Parents\' Ctrus</string>
+    <string name="parent_confirm_code">Parent Code</string>
     <string name="parent_confirm_wrong_code">That code isn\'t right.</string>
     <string name="parent_confirm_not_parent_tag">This isn\'t a parents\' Ctrus.</string>
-    <string name="parent_confirm_forgot">I forgot the code</string>
-    <string name="parent_confirm_enter_key">Enter the recovery key</string>
+    <string name="parent_confirm_forgot">I Forgot the Code</string>
+    <string name="parent_confirm_enter_key">Enter the Recovery Key</string>
     <string name="parent_confirm_wrong_key">That recovery key isn\'t right.</string>
     <string name="parent_confirm_locked">Too many attempts. Try again in %1$s.</string>
     <string name="parent_confirm_continue">Continue</string>
@@ -484,14 +478,14 @@
     <string name="profile_child_tag_can_stop">The child\'s Ctrus can also end the session</string>
     <string name="profile_child_mode_24h">In Child Mode, sessions end on their own after 24 hours.</string>
     <string name="skip_sheet_button_child">Skip</string>
-    <string name="settings_child_unlock_with_code">Unblock with the parent code</string>
+    <string name="settings_child_unlock_with_code">Unblock with the Parent Code</string>
     <string name="settings_child_section">Child Mode</string>
-    <string name="settings_child_change_code">Change parent code</string>
+    <string name="settings_child_change_code">Change Parent Code</string>
     <string name="settings_child_parent_tags">Parents\' Ctrus</string>
     <string name="settings_child_parent_tags_note">Changes apply to every profile straight away.</string>
-    <string name="settings_child_new_key">Create a new recovery key</string>
+    <string name="settings_child_new_key">Create a New Recovery Key</string>
     <string name="settings_child_new_key_warning">The current recovery key stops working as soon as a new one is created.</string>
-    <string name="settings_child_log">Attempt log</string>
+    <string name="settings_child_log">Attempt Log</string>
     <string name="settings_child_to_normal">Switch to Normal Mode</string>
     <string name="settings_child_to_normal_body">The parent code, recovery key and attempt log are deleted. Your profiles stay, and can still be unblocked with the Ctrus they used in Child Mode.</string>
     <string name="settings_child_enable">Turn on Child Mode</string>
@@ -545,31 +539,20 @@
     <string name="alarm_sound_oldclock">Old Clock</string>
     <string name="alarm_sound_birdsong">Birdsong</string>
     <string name="alarm_sound_vibrate">Vibrate only</string>
-    <string name="tamper_section_what">What happened</string>
+    <string name="tamper_section_what">What Happened</string>
     <string name="tamper_section_when">When</string>
     <string name="tamper_date">Date</string>
-    <string name="tamper_active_session">Session running</string>
-    <string name="tamper_section_advice">What you can do</string>
+    <string name="tamper_active_session">Session Running</string>
     <string name="tamper_forward">Moved forward by about %1$s</string>
     <string name="tamper_back">Moved back by about %1$s</string>
     <string name="tamper_locked">Code entry locked for %1$s</string>
     <string name="tamper_permission_revoked_explanation">Ctrus\'s Accessibility service was turned off. While it\'s off, Ctrus can\'t block any apps.</string>
-    <string name="tamper_permission_revoked_advice">It can be turned off in Settings › Accessibility, and some phones turn it off on their own after an update or to save battery. Open Ctrus and turn it on again so apps are blocked.</string>
     <string name="tamper_app_stopped_explanation">Ctrus was force-stopped, or the phone was started in safe mode, while a session may have been running. Until Ctrus runs again, apps aren\'t blocked.</string>
-    <string name="tamper_app_stopped_advice">This is done from Settings › Apps › Ctrus › Force stop. If it wasn\'t you, talk to your child about it. Opening Ctrus starts it again.</string>
     <string name="tamper_clock_changed_explanation">The phone\'s date or time was changed by hand, away from the real time.</string>
-    <string name="tamper_clock_changed_advice">Ctrus times sessions by the real time that has passed, so this doesn\'t end them sooner. Check that the time is set automatically in Settings › System › Date &amp; time.</string>
     <string name="tamper_pin_lockout_explanation">Someone entered the wrong parent code 5 times in a row, so entering it was locked for a while.</string>
-    <string name="tamper_pin_lockout_advice">If it wasn\'t you, your child may be trying to guess the code. If you think they know it, change it in Child Mode settings.</string>
-    <string name="tamper_alarm_access_revoked">Alarms turned off</string>
-    <string name="tamper_alarm_access_revoked_explanation">Ctrus\'s Alarms &amp; reminders permission was turned off in Settings. While it\'s off, Alarm mode\'s alarm can\'t ring.</string>
-    <string name="tamper_alarm_access_revoked_advice">Open Ctrus and turn Alarms &amp; reminders back on so the alarm rings again.</string>
-    <string name="tamper_lock_screen_alarm_off">Alarm on the lock screen turned off</string>
+    <string name="tamper_alarm_access_revoked_explanation">Ctrus\'s Alarms &amp; reminders permission was turned off in Settings. While it\'s off, scheduled sessions can\'t start on time and Alarm mode\'s alarm can\'t ring.</string>
     <string name="tamper_lock_screen_alarm_off_explanation">Ctrus\'s full-screen notifications (on Xiaomi, “Show on Lock screen”) were turned off. While they\'re off, Alarm mode\'s alarm can\'t show on the lock screen.</string>
-    <string name="tamper_lock_screen_alarm_off_advice">Turn them back on in Settings › Apps › Ctrus so the alarm shows again.</string>
-    <string name="tamper_notifications_off">Notifications turned off</string>
     <string name="tamper_notifications_off_explanation">Ctrus\'s notifications were turned off. Alarm mode\'s alarm comes up through one, so without them it can\'t show.</string>
-    <string name="tamper_notifications_off_advice">Turn notifications back on in Settings › Apps › Ctrus › Notifications.</string>
     <plurals name="alarm_snooze_minutes">
         <item quantity="one">%1$d minute</item>
         <item quantity="other">%1$d minutes</item>
@@ -586,4 +569,26 @@
         <item quantity="one">%1$d minute</item>
         <item quantity="other">%1$d minutes</item>
     </plurals>
+    <string name="end_time_toggle">Stop at a Set Time</string>
+    <string name="end_time_toggle_desc">The session also ends on its own at this time, without your Ctrus. If it starts after this time, it ends at this time the next day.</string>
+    <string name="end_time_title">End Time</string>
+    <string name="end_time_with_ctrus">With your Ctrus</string>
+    <string name="guided_step_end">End</string>
+    <string name="guided_intro_title_end">Choose how it ends</string>
+    <string name="guided_intro_desc_end">End the session with your Ctrus, or also let it stop on its own at a time you choose.</string>
+    <string name="home_hint_end_time">If you chose an end time, the session also stops on its own at that time.</string>
+    <string name="tamper_title_permission_revoked">Accessibility Turned Off</string>
+    <string name="tamper_title_app_stopped">Session May Have Been Stopped from Settings</string>
+    <string name="tamper_title_clock_changed">Phone Date Changed</string>
+    <string name="tamper_title_pin_lockout">5 Wrong Codes in a Row</string>
+    <string name="tamper_title_alarm_access_revoked">Alarms Turned Off</string>
+    <string name="tamper_title_lock_screen_alarm_off">Alarm on the Lock Screen Turned Off</string>
+    <string name="tamper_title_notifications_off">Notifications Turned Off</string>
+    <string name="tamper_group_permissions">Some Permissions May Have Been Turned Off</string>
+    <string name="tamper_open_settings">Open Settings</string>
+    <plurals name="tamper_recorded_count">
+        <item quantity="one">%d recorded</item>
+        <item quantity="other">%d recorded</item>
+    </plurals>
+    <string name="widget_description">Your Ctrus on the home screen. Tap it to open the app.</string>
 </resources>

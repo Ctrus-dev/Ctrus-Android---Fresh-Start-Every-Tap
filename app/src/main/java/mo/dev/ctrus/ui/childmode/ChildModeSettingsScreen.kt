@@ -2,15 +2,12 @@ package mo.dev.ctrus.ui.childmode
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
-import androidx.compose.material.icons.filled.RemoveModerator
-import androidx.compose.material.icons.filled.StopCircle
-import androidx.compose.material.icons.filled.HistoryToggleOff
-import androidx.compose.material.icons.filled.AlarmOff
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.NotificationsOff
-import androidx.compose.material.icons.filled.ScreenLockPortrait
 import androidx.compose.ui.res.pluralStringResource
 import mo.dev.ctrus.childmode.TamperLogEntry
+import androidx.compose.foundation.layout.ColumnScope
+import mo.dev.ctrus.ui.intro.AccessibilityDisclosureDialog
+import mo.dev.ctrus.childmode.PermissionWatch
 import mo.dev.ctrus.ui.settings.SettingsSection
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -400,18 +397,46 @@ private fun NewRecoveryKeyPage(themeColor: Color, onDone: () -> Unit) {
     }
 }
 
-/** The attempt log (spec Part B, section 10). Opening it marks everything as seen; an entry opens its details (D12.4). */
+/**
+ * The attempt log (spec Part B, section 10), as iOS 48ba661 groups it: everything turned off sits
+ * in one row at the top, with a page listing each case; date changes, force stops and wrong codes
+ * follow, newest first. Opening it marks everything as seen. It can't be cleared while something
+ * is still off: Home's pill would be left with no entry to turn it back on from.
+ */
 @Composable
 fun TamperLogPage(themeColor: Color, navigationIcon: ImageVector, onBack: () -> Unit) {
     val entries by ChildModeStore.tamperLogFlow.collectAsState()
+    val stillOff by PermissionWatch.stillOff.collectAsState()
     var showClearAlert by remember { mutableStateOf(false) }
     var selectedId by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(Unit) { ChildModeStore.tamperLogUnseen = false }
+    var showsPermissions by remember { mutableStateOf(false) }
+    // Refreshing can add an entry for something still off, so it's marked seen whenever it changes.
+    LaunchedEffect(entries) { ChildModeStore.tamperLogUnseen = false }
     val format = remember { DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT) }
+
+    val newestFirst = entries.asReversed()
+    val permissionEntries = newestFirst.filter { it.type.isPermission }
+    val otherEntries = newestFirst.filterNot { it.type.isPermission }
 
     entries.firstOrNull { it.id == selectedId }?.let { entry ->
         BackHandler { selectedId = null }
-        TamperLogEntryPage(entry, format, onBack = { selectedId = null })
+        TamperLogEntryPage(entry, format, themeColor, isStillOff = entry.type in stillOff, onBack = { selectedId = null })
+        return
+    }
+    if (showsPermissions && permissionEntries.isNotEmpty()) {
+        BackHandler { showsPermissions = false }
+        ChildModePage(
+            title = stringResource(R.string.tamper_group_permissions),
+            navigationIcon = Icons.AutoMirrored.Filled.ArrowBack,
+            onNavigation = { showsPermissions = false },
+        ) {
+            TamperLogCard {
+                permissionEntries.forEachIndexed { index, entry ->
+                    if (index > 0) SettingsDivider()
+                    TamperLogRow(stringResource(entry.type.titleRes), tamperSummary(entry), entry.at, format) { selectedId = entry.id }
+                }
+            }
+        }
         return
     }
 
@@ -421,36 +446,33 @@ fun TamperLogPage(themeColor: Color, navigationIcon: ImageVector, onBack: () -> 
         onNavigation = onBack,
         trailing = {
             if (entries.isNotEmpty()) {
-                TextButton(onClick = { showClearAlert = true }) { Text(stringResource(R.string.tamper_clear), color = themeColor) }
+                val canClear = stillOff.isEmpty()
+                TextButton(onClick = { showClearAlert = true }, enabled = canClear) {
+                    Text(
+                        stringResource(R.string.tamper_clear),
+                        color = if (canClear) themeColor else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                    )
+                }
             }
         },
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-                .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(20.dp)),
-        ) {
+        TamperLogCard {
             if (entries.isEmpty()) {
                 SettingsRow(title = stringResource(R.string.tamper_empty), titleColor = MaterialTheme.colorScheme.onSurfaceVariant)
             } else {
-                entries.asReversed().forEachIndexed { index, entry ->
-                    if (index > 0) SettingsDivider()
-                    Row(
-                        modifier = Modifier.fillMaxWidth().clickable { selectedId = entry.id }.padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(tamperIcon(entry.type), contentDescription = null, tint = themeColor, modifier = Modifier.size(24.dp))
-                        Spacer(Modifier.width(12.dp))
-                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text(stringResource(entry.type.titleRes), style = MaterialTheme.typography.bodyLarge)
-                            tamperSummary(entry)?.let {
-                                Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                            Text(format.format(Date(entry.at)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+                permissionEntries.firstOrNull()?.let { latest ->
+                    TamperLogRow(
+                        title = stringResource(R.string.tamper_group_permissions),
+                        summary = pluralStringResource(R.plurals.tamper_recorded_count, permissionEntries.size, permissionEntries.size),
+                        at = latest.at,
+                        format = format,
+                    ) { showsPermissions = true }
+                }
+                otherEntries.forEachIndexed { index, entry ->
+                    if (index > 0 || permissionEntries.isNotEmpty()) SettingsDivider()
+                    // Wrong codes have nothing more to show or turn back on.
+                    val onClick = if (entry.type == TamperLogEntry.Kind.PIN_LOCKOUT) null else ({ selectedId = entry.id })
+                    TamperLogRow(stringResource(entry.type.titleRes), tamperSummary(entry), entry.at, format, onClick)
                 }
             }
         }
@@ -473,9 +495,44 @@ fun TamperLogPage(themeColor: Color, navigationIcon: ImageVector, onBack: () -> 
     }
 }
 
-/** What happened, when (with the session that was running) and what the parents can do about it. */
 @Composable
-private fun TamperLogEntryPage(entry: TamperLogEntry, format: DateFormat, onBack: () -> Unit) {
+private fun TamperLogCard(content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(20.dp)),
+        content = content,
+    )
+}
+
+/** A row of the log: its title, the specifics if any, and the date; no icon (iOS 48ba661). */
+@Composable
+private fun TamperLogRow(title: String, summary: String?, at: Long, format: DateFormat, onClick: (() -> Unit)?) {
+    Row(
+        modifier = Modifier.fillMaxWidth().let { if (onClick != null) it.clickable(onClick = onClick) else it }.padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            summary?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            Text(format.format(Date(at)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        if (onClick != null) {
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+/**
+ * What happened and when (with the session that was running), and — while what it reports is still
+ * off — the button to turn it back on (iOS 5db26b4). Coming back from Settings with it on again
+ * drops the button, since [PermissionWatch] refreshes on every resume.
+ */
+@Composable
+private fun TamperLogEntryPage(entry: TamperLogEntry, format: DateFormat, themeColor: Color, isStillOff: Boolean, onBack: () -> Unit) {
+    val context = LocalContext.current
+    var showDisclosure by remember { mutableStateOf(false) }
     ChildModePage(
         title = stringResource(entry.type.titleRes),
         navigationIcon = Icons.AutoMirrored.Filled.ArrowBack,
@@ -501,25 +558,29 @@ private fun TamperLogEntryPage(entry: TamperLogEntry, format: DateFormat, onBack
                 )
             }
         }
-        SettingsSection(title = stringResource(R.string.tamper_section_advice)) {
-            TamperText(stringResource(entry.type.adviceRes))
+        if (isStillOff) {
+            Box(modifier = Modifier.padding(horizontal = 16.dp)) {
+                ThemedButton(stringResource(R.string.tamper_open_settings), themeColor) {
+                    if (PermissionWatch.needsDisclosure(entry.type)) showDisclosure = true
+                    else PermissionWatch.turnBackOn(context, entry.type)
+                }
+            }
         }
+    }
+    if (showDisclosure) {
+        AccessibilityDisclosureDialog(
+            onAgree = {
+                showDisclosure = false
+                PermissionWatch.turnBackOn(context, entry.type)
+            },
+            onDismiss = { showDisclosure = false },
+        )
     }
 }
 
 @Composable
 private fun TamperText(text: String) {
     Text(text, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.fillMaxWidth().padding(16.dp))
-}
-
-private fun tamperIcon(kind: TamperLogEntry.Kind): ImageVector = when (kind) {
-    TamperLogEntry.Kind.PERMISSION_REVOKED -> Icons.Filled.RemoveModerator
-    TamperLogEntry.Kind.APP_STOPPED -> Icons.Filled.StopCircle
-    TamperLogEntry.Kind.CLOCK_CHANGED -> Icons.Filled.HistoryToggleOff
-    TamperLogEntry.Kind.PIN_LOCKOUT -> Icons.Filled.Lock
-    TamperLogEntry.Kind.ALARM_ACCESS_REVOKED -> Icons.Filled.AlarmOff
-    TamperLogEntry.Kind.LOCK_SCREEN_ALARM_TURNED_OFF -> Icons.Filled.ScreenLockPortrait
-    TamperLogEntry.Kind.NOTIFICATIONS_TURNED_OFF -> Icons.Filled.NotificationsOff
 }
 
 /** The entry's specifics in a line (D12.4): how far the date moved, or how long the code was locked. */

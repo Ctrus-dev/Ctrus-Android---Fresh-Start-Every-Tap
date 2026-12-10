@@ -10,12 +10,10 @@ import java.time.ZonedDateTime
 
 /**
  * Port of `BlockedProfileSchedule` in Ctrus/Models/Schedule.swift, trimmed to what the
- * "Schedule + Ctrus NFC" mode actually uses: weekdays, a start time, and an optional duration.
- * There is no stored end time. iOS keeps a hidden 23:59 "technical" end only because
- * DeviceActivityCenter demands an interval, and reusing it as a real end is what made its clock
- * count down. Here the only real end is [durationInHours]: `null` (Indefinite) runs until the
- * Ctrus is scanned and the clock counts up; otherwise the session stops on its own that many
- * hours after it started and the clock counts down to that.
+ * "Schedule + Ctrus NFC" mode actually uses: weekdays and a start time. There is no end: since
+ * iOS 5db26b4 a schedule's session always runs until the Ctrus is scanned, and the clock counts
+ * up. (iOS keeps a hidden 23:59 "technical" end only because DeviceActivityCenter demands an
+ * interval; Android never stored one.)
  *
  * `days` stores [DayOfWeek] ISO values (Mon=1 … Sun=7) rather than iOS's Sunday-first raw values,
  * since nothing is shared across platforms and java.time is what every calculation here uses.
@@ -25,6 +23,8 @@ data class ProfileSchedule(
     val days: List<Int> = emptyList(),
     val startHour: Int = 9,
     val startMinute: Int = 0,
+    // Schedule mode used to offer a 1–4 h duration. It now always runs until the Ctrus is scanned
+    // (iOS 5db26b4), so this is only kept so stored schedules keep decoding, and is ignored.
     val durationInHours: Int? = null,
     // Alarm mode only (spec D2). Nullable so schedules saved before it still decode; read through
     // [alarmTime], [alarmSoundId] and [alarmSnoozeMinutes], which fill in the defaults.
@@ -37,7 +37,6 @@ data class ProfileSchedule(
 ) {
     val isActive: Boolean get() = days.isNotEmpty()
 
-    val automaticEndDurationMillis: Long? get() = durationInHours?.let { it * 3_600_000L }
 
     val daysOfWeek: Set<DayOfWeek> get() = days.map(DayOfWeek::of).toSet()
 
@@ -170,9 +169,6 @@ data class ProfileSchedule(
         const val UNLIMITED_SNOOZES = 0
         val AVAILABLE_SNOOZE_LIMITS = listOf(1, 2, 3, UNLIMITED_SNOOZES)
         const val DEFAULT_SNOOZE_LIMIT = 1
-
-        /** Mirrors `BlockedProfileSchedule.availableDurationsInHours`. `null` (Indefinite) is offered separately. */
-        val AVAILABLE_DURATIONS_IN_HOURS = listOf(1, 2, 3, 4)
 
         /** Sunday-first, matching iOS's `Weekday.allCases` order in the day picker and summaries. */
         val DISPLAY_ORDER: List<DayOfWeek> = listOf(DayOfWeek.SUNDAY).plus(

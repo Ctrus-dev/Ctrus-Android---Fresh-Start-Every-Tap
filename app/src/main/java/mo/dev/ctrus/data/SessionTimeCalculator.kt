@@ -8,8 +8,8 @@ import java.util.Date
 /**
  * Port of Ctrus/Utils/SessionTimeCalculator.swift, trimmed to what the reachable strategies
  * actually need. Only two things produce a countdown to a fixed end time instead of a plain
- * elapsed-time display: an active break, and a "Schedule + Ctrus NFC" profile with a fixed
- * duration. An Indefinite schedule has no end, so it counts up like the NFC modes.
+ * elapsed-time display: an active break, Alarm mode's alarm, and a Ctrus NFC profile with an
+ * end time (iOS 5db26b4). Schedule mode has no end since then, so it counts up like the NFC modes.
  */
 object SessionTimeCalculator {
     /** Elapsed time (on [SessionClock]) minus time spent on break — what "focus time" actually counts. */
@@ -57,11 +57,8 @@ object SessionTimeCalculator {
             val start = java.time.Instant.ofEpochMilli(session.startTimeEpochMilli).atZone(java.time.ZoneId.systemDefault())
             return Date.from(schedule.alarmDateAfter(start).toInstant())
         }
-        if (profile.blockingStrategyId == StrategyIds.SCHEDULE) {
-            val duration = profile.schedule?.automaticEndDurationMillis ?: return null
-            return Date(session.startTimeEpochMilli + duration)
-        }
-        return null
+        val duration = profile.fixedSessionDurationMillis(session.startTimeEpochMilli) ?: return null
+        return Date(session.startTimeEpochMilli + duration)
     }
 
     private fun calculateBreakDuration(session: BlockedProfileSessionEntity, profile: BlockedProfileEntity, at: Date): Double {

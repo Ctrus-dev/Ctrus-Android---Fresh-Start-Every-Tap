@@ -8,6 +8,7 @@ import androidx.compose.material.icons.filled.Alarm
 import androidx.compose.material.icons.filled.Snooze
 import androidx.compose.animation.core.animateFloat
 import mo.dev.ctrus.data.ProfileSchedule
+import mo.dev.ctrus.data.nfcEndTime
 import mo.dev.ctrus.data.ScheduleSkip
 import java.time.ZonedDateTime
 import kotlinx.coroutines.delay
@@ -54,7 +55,6 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.GppMaybe
-import mo.dev.ctrus.childmode.TamperLogEntry
 import mo.dev.ctrus.ui.common.IntroCard
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.SkipNext
@@ -229,7 +229,7 @@ fun HomeScreen(
     isBackgroundPopupsGranted: Boolean = true,
     onPermissionsAlertTapped: () -> Unit = {},
     /** Child Mode's newest unseen attempt-log entry, shown as one more red pill. */
-    tamperEntry: TamperLogEntry? = null,
+    @androidx.annotation.StringRes tamperPillTitleRes: Int? = null,
     onTamperTapped: () -> Unit = {},
     /** Normal Mode with no profiles yet: a mistaken pick of the mode can still be undone. */
     canGoBackToModeChoice: Boolean = false,
@@ -264,9 +264,10 @@ fun HomeScreen(
             // without. Battery-optimization exemption is a separate, non-blocking recommendation —
             // see its own one-time dialog (MainActivity's showBatteryOptimizationPrompt) and Settings row.
             val showsPermissionsPill = profiles.isNotEmpty() && (!isAccessibilityEnabled || !isExactAlarmGranted || !isAutostartGranted || !isBackgroundPopupsGranted)
-            // Missing permissions come first; what else was logged shows once they're back.
-            val visibleTamperEntry = tamperEntry.takeIf { !showsPermissionsPill }
-            if (showsPermissionsPill || visibleTamperEntry != null || canGoBackToModeChoice) {
+            // One pill at a time (iOS 48ba661). In Child Mode the parents' pill, into the attempt
+            // log, takes the place of the permissions pill; what the log doesn't cover (Xiaomi's
+            // Autostart and pop-ups) still shows the permissions pill once nothing else does.
+            if (showsPermissionsPill || tamperPillTitleRes != null || canGoBackToModeChoice) {
                 item {
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
@@ -280,9 +281,10 @@ fun HomeScreen(
                                 contentDescription = stringResource(R.string.guided_back_content_description),
                             )
                         }
-                        if (showsPermissionsPill) AccessibilityAlertPill(onClick = onPermissionsAlertTapped)
-                        visibleTamperEntry?.let {
-                            HomeAlertPill(icon = Icons.Filled.GppMaybe, title = stringResource(it.type.titleRes), onClick = onTamperTapped)
+                        if (tamperPillTitleRes != null) {
+                            HomeAlertPill(icon = Icons.Filled.GppMaybe, title = stringResource(tamperPillTitleRes), onClick = onTamperTapped)
+                        } else if (showsPermissionsPill) {
+                            AccessibilityAlertPill(onClick = onPermissionsAlertTapped)
                         }
                     }
                 }
@@ -347,14 +349,17 @@ fun HomeScreen(
                         // Schedule profiles can't be held to start — they start on their own — so
                         // the hint says so when there are any (iOS d439d32).
                         val scheduleCount = profiles.count { it.blockingStrategyId in StrategyIds.SCHEDULED_IDS }
+                        val startHint = stringResource(
+                            when (scheduleCount) {
+                                profiles.size -> R.string.home_hint_schedule_only
+                                0 -> R.string.home_first_session_hint
+                                else -> R.string.home_hint_schedule_mixed
+                            },
+                        )
+                        // Ctrus NFC can also stop on its own at a set time (iOS 5db26b4).
+                        val endTimeHint = stringResource(R.string.home_hint_end_time)
                         Text(
-                            stringResource(
-                                when (scheduleCount) {
-                                    profiles.size -> R.string.home_hint_schedule_only
-                                    0 -> R.string.home_first_session_hint
-                                    else -> R.string.home_hint_schedule_mixed
-                                },
-                            ),
+                            if (profiles.any { it.nfcEndTime != null }) "$startHint $endTimeHint" else startHint,
                             style = MaterialTheme.typography.bodyMedium,
                             color = HomeOnPastelVariant,
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
@@ -403,11 +408,15 @@ private fun HomeAlertPill(icon: ImageVector, title: String, onClick: () -> Unit)
     ) {
         Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
         Spacer(Modifier.width(6.dp))
-        Text(
-            title,
-            style = MaterialTheme.typography.labelLarge,
+        // Shrinks to 75% rather than cutting a long title off (iOS 48ba661).
+        val style = MaterialTheme.typography.labelLarge
+        AutoSizeText(
+            text = title,
             color = Color.White,
-            maxLines = 1,
+            style = style,
+            minFontSize = style.fontSize * 0.75f,
+            textAlign = TextAlign.Start,
+            modifier = Modifier.weight(1f, fill = false),
         )
     }
 }

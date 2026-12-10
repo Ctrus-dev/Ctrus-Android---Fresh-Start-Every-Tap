@@ -248,7 +248,7 @@
     <string name="nfc_hold_near_tag">Toca con la parte trasera de tu teléfono en el Ctrus.</string>
     <string name="nfc_open_settings">Abrir Ajustes</string>
     <string name="strategy_nfc_name">Ctrus NFC</string>
-    <string name="strategy_nfc_description">Vas a necesitar tu Ctrus tanto para empezar la sesión como para terminarla.</string>
+    <string name="strategy_nfc_description">Empieza la sesión con tu Ctrus. Termínala también con el Ctrus, o elige una hora para que se detenga sola.</string>
     <string name="strategy_nfc_manual_name">Manual + Ctrus NFC</string>
     <string name="strategy_nfc_manual_description">Empieza al pulsar la burbuja de la sesión en la app. Para terminarla necesitarás tu Ctrus.</string>
     <string name="settings_title">Ajustes</string>
@@ -345,7 +345,7 @@
 
     <!-- Schedule + Ctrus NFC -->
     <string name="strategy_schedule_name">Horario + Ctrus NFC</string>
-    <string name="strategy_schedule_description">Define la hora y en qué días de la semana quieres que este perfil empiece automáticamente. Vas a necesitar tu Ctrus para pararlo antes de tiempo.</string>
+    <string name="strategy_schedule_description">Elige los días y la hora en que este perfil empieza solo. Sigue activo hasta que lo termines con tu Ctrus.</string>
     <string name="guided_step_schedule">Horario</string>
     <string name="guided_intro_title_schedule">Configura tu horario</string>
     <string name="guided_intro_desc_schedule">Elige los días de la semana y la hora a la que este perfil debe activarse solo.</string>
@@ -367,12 +367,6 @@
     <string name="schedule_skipped_notification_title">No Se Pudo Iniciar</string>
     <string name="schedule_skipped_notification_body">%1$s no empezó porque %2$s todavía está activo.</string>
     <string name="schedule_skipped_notification_body_unknown">%1$s no empezó porque otro perfil todavía está activo.</string>
-    <string name="field_schedule_duration">Duración</string>
-    <string name="field_schedule_duration_indefinite">Indefinida</string>
-    <plurals name="field_schedule_duration_hours">
-        <item quantity="one">%1$d hora</item>
-        <item quantity="other">%1$d horas</item>
-    </plurals>
     <string name="home_next_start_today">Hoy a las %1$s</string>
     <string name="home_next_start_tomorrow">Mañana a las %1$s</string>
     <string name="error_schedule_manual_start">Este perfil empieza solo a la hora programada; no se puede iniciar manualmente.</string>
@@ -447,7 +441,7 @@
     <string name="mode_normal_subtitle">Para tu móvil.</string>
     <string name="mode_child_title">Modo Infantil</string>
     <string name="mode_child_subtitle">Para el móvil de tu hijo.</string>
-    <string name="child_pin_create">Elige un código parental de 6 dígitos</string>
+    <string name="child_pin_create">Elige un Código Parental de 6 Dígitos</string>
     <string name="child_pin_create_hint">Sirve para confirmar cambios y terminar sesiones cuando el Ctrus de los padres no está a mano.</string>
     <string name="child_pin_again">Escribe el código otra vez</string>
     <string name="child_pin_again_hint">Escribe el mismo código para confirmar que es correcto.</string>
@@ -457,16 +451,16 @@
     <string name="child_parent_tag_hint">El Ctrus de los padres termina cualquier sesión, en todos los perfiles.</string>
     <string name="child_parent_tag_label">Ctrus de los padres %1$d</string>
     <string name="child_parent_tag_scan">Acerca el Ctrus de los padres</string>
-    <string name="child_parent_tag_add_another">Añadir otro Ctrus de los padres</string>
-    <string name="child_recovery_title">Tu clave de recuperación</string>
+    <string name="child_parent_tag_add_another">Añadir Otro Ctrus de los Padres</string>
+    <string name="child_recovery_title">Tu Clave de Recuperación</string>
     <string name="child_recovery_body">Si pierdes el Ctrus y olvidas el código, solo esta clave te salva. Hazle una foto o apúntala. No volverá a aparecer.</string>
-    <string name="child_recovery_saved">Ya la he guardado</string>
-    <string name="parent_confirm_use_tag">Usar el Ctrus de los padres</string>
-    <string name="parent_confirm_code">Código parental</string>
+    <string name="child_recovery_saved">Ya la He Guardado</string>
+    <string name="parent_confirm_use_tag">Usar el Ctrus de los Padres</string>
+    <string name="parent_confirm_code">Código Parental</string>
     <string name="parent_confirm_wrong_code">Ese código no es correcto.</string>
     <string name="parent_confirm_not_parent_tag">Este no es un Ctrus de los padres.</string>
-    <string name="parent_confirm_forgot">Olvidé el código</string>
-    <string name="parent_confirm_enter_key">Escribe la clave de recuperación</string>
+    <string name="parent_confirm_forgot">Olvidé el Código</string>
+    <string name="parent_confirm_enter_key">Escribe la Clave de Recuperación</string>
     <string name="parent_confirm_wrong_key">Esa clave de recuperación no es correcta.</string>
     <string name="parent_confirm_locked">Demasiados intentos. Vuelve a intentarlo en %1$s.</string>
     <string name="parent_confirm_continue">Continuar</string>
@@ -483,14 +477,14 @@
     <string name="profile_child_tag_can_stop">El Ctrus del hijo también termina la sesión</string>
     <string name="profile_child_mode_24h">En Modo Infantil, las sesiones terminan solas a las 24 horas.</string>
     <string name="skip_sheet_button_child">Saltar</string>
-    <string name="settings_child_unlock_with_code">Desbloquear con el código parental</string>
+    <string name="settings_child_unlock_with_code">Desbloquear con el Código Parental</string>
     <string name="settings_child_section">Modo Infantil</string>
-    <string name="settings_child_change_code">Cambiar el código parental</string>
+    <string name="settings_child_change_code">Cambiar el Código Parental</string>
     <string name="settings_child_parent_tags">Ctrus de los padres</string>
     <string name="settings_child_parent_tags_note">Los cambios se aplican enseguida a todos los perfiles.</string>
-    <string name="settings_child_new_key">Generar una nueva clave de recuperación</string>
+    <string name="settings_child_new_key">Generar una Nueva Clave de Recuperación</string>
     <string name="settings_child_new_key_warning">La clave de recuperación actual deja de valer en cuanto se genera una nueva.</string>
-    <string name="settings_child_log">Registro de intentos</string>
+    <string name="settings_child_log">Registro de Intentos</string>
     <string name="settings_child_to_normal">Cambiar al Modo Normal</string>
     <string name="settings_child_to_normal_body">Se borran el código parental, la clave de recuperación y el registro de intentos. Los perfiles se mantienen y se pueden seguir desbloqueando con los Ctrus que usaban en el Modo Infantil.</string>
     <string name="settings_child_enable">Activar Modo Infantil</string>
@@ -544,31 +538,20 @@
     <string name="alarm_sound_oldclock">Reloj antiguo</string>
     <string name="alarm_sound_birdsong">Canto de pájaros</string>
     <string name="alarm_sound_vibrate">Solo vibrar</string>
-    <string name="tamper_section_what">Lo que pasó</string>
+    <string name="tamper_section_what">Lo Que Pasó</string>
     <string name="tamper_section_when">Cuándo</string>
     <string name="tamper_date">Fecha</string>
-    <string name="tamper_active_session">Sesión activa</string>
-    <string name="tamper_section_advice">Qué puedes hacer</string>
+    <string name="tamper_active_session">Sesión Activa</string>
     <string name="tamper_forward">Adelantada unos %1$s</string>
     <string name="tamper_back">Atrasada unos %1$s</string>
     <string name="tamper_locked">Código bloqueado durante %1$s</string>
     <string name="tamper_permission_revoked_explanation">Se desactivó el servicio de Accesibilidad de Ctrus. Mientras esté desactivado, Ctrus no puede bloquear ninguna app.</string>
-    <string name="tamper_permission_revoked_advice">Se puede desactivar en Ajustes › Accesibilidad, y algunos móviles lo desactivan solos tras una actualización o para ahorrar batería. Abre Ctrus y vuelve a activarlo para que las apps se bloqueen.</string>
     <string name="tamper_app_stopped_explanation">Se forzó la detención de Ctrus, o el móvil se inició en modo seguro, cuando podía haber una sesión en curso. Hasta que Ctrus vuelva a funcionar, las apps no se bloquean.</string>
-    <string name="tamper_app_stopped_advice">Esto se hace en Ajustes › Aplicaciones › Ctrus › Forzar detención. Si no fuiste tú, habla de ello con tu hijo o hija. Al abrir Ctrus, vuelve a funcionar.</string>
     <string name="tamper_clock_changed_explanation">La fecha o la hora del móvil se cambió a mano y dejó de coincidir con la hora real.</string>
-    <string name="tamper_clock_changed_advice">Ctrus mide las sesiones con el tiempo real transcurrido, así que esto no las termina antes. Comprueba que la hora se ajusta automáticamente en Ajustes › Sistema › Fecha y hora.</string>
     <string name="tamper_pin_lockout_explanation">Alguien introdujo un código parental incorrecto 5 veces seguidas, así que se bloqueó durante un tiempo.</string>
-    <string name="tamper_pin_lockout_advice">Si no fuiste tú, puede que estén intentando adivinar el código. Si crees que lo saben, cámbialo en los ajustes del Modo Infantil.</string>
-    <string name="tamper_alarm_access_revoked">Alarmas desactivadas</string>
-    <string name="tamper_alarm_access_revoked_explanation">El permiso Alarmas y recordatorios de Ctrus se desactivó en Ajustes. Mientras esté desactivado, la alarma del modo Despertador no puede sonar.</string>
-    <string name="tamper_alarm_access_revoked_advice">Abre Ctrus y vuelve a activar Alarmas y recordatorios para que la alarma vuelva a sonar.</string>
-    <string name="tamper_lock_screen_alarm_off">Alarma en la pantalla bloqueada desactivada</string>
+    <string name="tamper_alarm_access_revoked_explanation">El permiso Alarmas y recordatorios de Ctrus se desactivó en Ajustes. Mientras esté desactivado, las sesiones programadas no empiezan a su hora y la alarma del modo Despertador no puede sonar.</string>
     <string name="tamper_lock_screen_alarm_off_explanation">Se desactivaron las notificaciones a pantalla completa de Ctrus (en Xiaomi, “Mostrar en pantalla de bloqueo”). Mientras estén desactivadas, la alarma del modo Despertador no puede aparecer en la pantalla bloqueada.</string>
-    <string name="tamper_lock_screen_alarm_off_advice">Vuelve a activarlas en Ajustes › Aplicaciones › Ctrus para que la alarma vuelva a aparecer.</string>
-    <string name="tamper_notifications_off">Notificaciones desactivadas</string>
     <string name="tamper_notifications_off_explanation">Se desactivaron las notificaciones de Ctrus. La alarma del modo Despertador aparece a través de una, así que sin ellas no puede aparecer.</string>
-    <string name="tamper_notifications_off_advice">Vuelve a activar las notificaciones en Ajustes › Aplicaciones › Ctrus › Notificaciones.</string>
     <plurals name="alarm_snooze_minutes">
         <item quantity="one">%1$d minuto</item>
         <item quantity="many">%1$d minutos</item>
@@ -589,4 +572,26 @@
         <item quantity="many">%1$d minutos</item>
         <item quantity="other">%1$d minutos</item>
     </plurals>
+    <string name="end_time_toggle">Detener a una Hora Fija</string>
+    <string name="end_time_toggle_desc">La sesión también termina sola a esta hora, sin tu Ctrus. Si empieza después, termina a esa hora al día siguiente.</string>
+    <string name="end_time_title">Hora de Fin</string>
+    <string name="end_time_with_ctrus">Con tu Ctrus</string>
+    <string name="guided_step_end">Finalizar</string>
+    <string name="guided_intro_title_end">Elige cómo termina</string>
+    <string name="guided_intro_desc_end">Termina la sesión con tu Ctrus, o deja también que se detenga sola a la hora que elijas.</string>
+    <string name="home_hint_end_time">Si elegiste una hora de fin, la sesión también se detiene sola a esa hora.</string>
+    <string name="tamper_title_permission_revoked">Accesibilidad Desactivada</string>
+    <string name="tamper_title_app_stopped">Es Posible Que Se Haya Detenido una Sesión desde Ajustes</string>
+    <string name="tamper_title_clock_changed">Fecha del Móvil Cambiada</string>
+    <string name="tamper_title_pin_lockout">5 Códigos Incorrectos Seguidos</string>
+    <string name="tamper_title_alarm_access_revoked">Alarmas Desactivadas</string>
+    <string name="tamper_title_lock_screen_alarm_off">Alarma en la Pantalla Bloqueada Desactivada</string>
+    <string name="tamper_title_notifications_off">Notificaciones Desactivadas</string>
+    <string name="tamper_group_permissions">Es Posible Que Se Hayan Desactivado Algunos Permisos</string>
+    <string name="tamper_open_settings">Abrir Ajustes</string>
+    <plurals name="tamper_recorded_count">
+        <item quantity="one">%d registrado</item>
+        <item quantity="other">%d registrados</item>
+    </plurals>
+    <string name="widget_description">Tu Ctrus en la pantalla de inicio. Tócalo para abrir la app.</string>
 </resources>

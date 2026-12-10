@@ -42,33 +42,38 @@ data class TamperLogEntry(
 ) {
     @Serializable
     enum class Kind(
+        /** The log's title, in Title Case (iOS 48ba661). */
         @StringRes val titleRes: Int,
         @StringRes val explanationRes: Int,
-        @StringRes val adviceRes: Int,
+        /** Home's pill, written as a sentence; every permission shares one. */
+        @StringRes val pillTitleRes: Int,
+        /** Grouped in the log under "Some Permissions May Have Been Turned Off". */
+        val isPermission: Boolean,
     ) {
         @SerialName("permissionRevoked") PERMISSION_REVOKED(
-            R.string.tamper_permission_revoked, R.string.tamper_permission_revoked_explanation, R.string.tamper_permission_revoked_advice,
+            R.string.tamper_title_permission_revoked, R.string.tamper_permission_revoked_explanation, R.string.tamper_permission_revoked, true,
         ),
         @SerialName("appStopped") APP_STOPPED(
-            R.string.tamper_app_stopped, R.string.tamper_app_stopped_explanation, R.string.tamper_app_stopped_advice,
+            R.string.tamper_title_app_stopped, R.string.tamper_app_stopped_explanation, R.string.tamper_app_stopped, false,
         ),
         @SerialName("clockChanged") CLOCK_CHANGED(
-            R.string.tamper_clock_changed, R.string.tamper_clock_changed_explanation, R.string.tamper_clock_changed_advice,
+            R.string.tamper_title_clock_changed, R.string.tamper_clock_changed_explanation, R.string.tamper_clock_changed, false,
         ),
         @SerialName("pinLockout") PIN_LOCKOUT(
-            R.string.tamper_pin_lockout, R.string.tamper_pin_lockout_explanation, R.string.tamper_pin_lockout_advice,
+            R.string.tamper_title_pin_lockout, R.string.tamper_pin_lockout_explanation, R.string.tamper_pin_lockout, false,
         ),
         // Alarm mode's own permissions (iOS 960eb15: alarm access, Live Activities, Time Sensitive
-        // notifications). Android's counterparts: "Alarms & reminders", showing on the lock screen
-        // (full-screen notifications, and MIUI's "Show on Lock screen"), and notifications.
+        // notifications). Android's counterparts: "Alarms & reminders" (which every scheduled start
+        // needs here), showing on the lock screen (full-screen notifications, and MIUI's "Show on
+        // Lock screen"), and notifications.
         @SerialName("alarmAccessRevoked") ALARM_ACCESS_REVOKED(
-            R.string.tamper_alarm_access_revoked, R.string.tamper_alarm_access_revoked_explanation, R.string.tamper_alarm_access_revoked_advice,
+            R.string.tamper_title_alarm_access_revoked, R.string.tamper_alarm_access_revoked_explanation, R.string.tamper_permission_revoked, true,
         ),
         @SerialName("lockScreenAlarmTurnedOff") LOCK_SCREEN_ALARM_TURNED_OFF(
-            R.string.tamper_lock_screen_alarm_off, R.string.tamper_lock_screen_alarm_off_explanation, R.string.tamper_lock_screen_alarm_off_advice,
+            R.string.tamper_title_lock_screen_alarm_off, R.string.tamper_lock_screen_alarm_off_explanation, R.string.tamper_permission_revoked, true,
         ),
         @SerialName("notificationsTurnedOff") NOTIFICATIONS_TURNED_OFF(
-            R.string.tamper_notifications_off, R.string.tamper_notifications_off_explanation, R.string.tamper_notifications_off_advice,
+            R.string.tamper_title_notifications_off, R.string.tamper_notifications_off_explanation, R.string.tamper_permission_revoked, true,
         ),
     }
 }
@@ -86,6 +91,7 @@ object ChildModeStore {
     private const val KEY_PARENT_TAGS = "parentTags"
     private const val KEY_TAMPER_LOG = "tamperLog"
     private const val KEY_TAMPER_LOG_UNSEEN = "tamperLogUnseen"
+    private const val KEY_UNSEEN_TAMPER_ENTRY_IDS = "unseenTamperEntryIds"
     private const val KEY_LAST_KNOWN_ALARM_ACCESS = "lastKnownAlarmAccess"
     private const val KEY_LAST_KNOWN_LOCK_SCREEN_ALARM = "lastKnownLockScreenAlarm"
     private const val KEY_LAST_KNOWN_NOTIFICATIONS = "lastKnownNotifications"
@@ -143,9 +149,24 @@ object ChildModeStore {
     var tamperLogUnseen: Boolean
         get() = _tamperLogUnseen.value
         set(value) {
-            prefs.edit().putBoolean(KEY_TAMPER_LOG_UNSEEN, value).commit()
+            prefs.edit().putBoolean(KEY_TAMPER_LOG_UNSEEN, value).apply {
+                if (!value) remove(KEY_UNSEEN_TAMPER_ENTRY_IDS)
+            }.commit()
             _tamperLogUnseen.value = value
         }
+
+    private var unseenTamperEntryIds: List<String>
+        get() = prefs.getString(KEY_UNSEEN_TAMPER_ENTRY_IDS, null)?.split(',')?.filter { it.isNotEmpty() }.orEmpty()
+        set(value) { prefs.edit().putString(KEY_UNSEEN_TAMPER_ENTRY_IDS, value.joinToString(",")).commit() }
+
+    /** Entries logged since the parents last opened the log, oldest first (iOS 48ba661). */
+    fun unseenTamperEntries(log: List<TamperLogEntry> = tamperLog, unseen: Boolean = tamperLogUnseen): List<TamperLogEntry> {
+        if (!isChildMode || !unseen) return emptyList()
+        val ids = unseenTamperEntryIds.toSet()
+        // Logged before the ids were kept: only the latest is known to be new.
+        if (ids.isEmpty()) return listOfNotNull(log.lastOrNull())
+        return log.filter { it.id in ids }
+    }
 
     /** Lowercase hex with no separators, the one format both apps compare in. */
     fun normalizedUid(uid: String): String = uid.lowercase().filter { it in '0'..'9' || it in 'a'..'f' }
@@ -180,24 +201,42 @@ object ChildModeStore {
             activeProfileName = activeProfileName,
         )
         tamperLog = (tamperLog + entry).takeLast(MAX_TAMPER_LOG_ENTRIES)
+        unseenTamperEntryIds = (unseenTamperEntryIds + entry.id).takeLast(MAX_TAMPER_LOG_ENTRIES)
         tamperLogUnseen = true
     }
 
     /**
-     * Logs Alarm mode's permissions being turned off (iOS `notePermissions`), once each time one
-     * goes from on to off — only noticed when the app is opened. Off while there's no Alarm mode
-     * profile isn't logged: nothing depends on it then.
+     * Logs the alarms' permissions being turned off (iOS `notePermissions`), once each time one
+     * goes from on to off — only noticed when the app is opened. Off while nothing depends on it
+     * (no scheduled profile for "Alarms & reminders", no Alarm mode profile for the rest) isn't
+     * logged. Called through [PermissionWatch.refresh].
      */
     @Synchronized
-    fun notePermissions(alarmAccess: Boolean, lockScreenAlarm: Boolean, notifications: Boolean, hasAlarmProfiles: Boolean) {
-        fun note(key: String, isOn: Boolean, kind: TamperLogEntry.Kind) {
+    fun notePermissions(
+        alarmAccess: Boolean,
+        lockScreenAlarm: Boolean,
+        notifications: Boolean,
+        hasScheduledProfiles: Boolean,
+        hasAlarmProfiles: Boolean,
+    ) {
+        fun note(key: String, isOn: Boolean, matters: Boolean, kind: TamperLogEntry.Kind) {
             val wasOn = if (prefs.contains(key)) prefs.getBoolean(key, true) else null
-            if (hasAlarmProfiles && wasOn == true && !isOn) logTamper(kind)
+            if (matters && wasOn == true && !isOn) logTamper(kind)
             prefs.edit().putBoolean(key, isOn).apply()
         }
-        note(KEY_LAST_KNOWN_ALARM_ACCESS, alarmAccess, TamperLogEntry.Kind.ALARM_ACCESS_REVOKED)
-        note(KEY_LAST_KNOWN_LOCK_SCREEN_ALARM, lockScreenAlarm, TamperLogEntry.Kind.LOCK_SCREEN_ALARM_TURNED_OFF)
-        note(KEY_LAST_KNOWN_NOTIFICATIONS, notifications, TamperLogEntry.Kind.NOTIFICATIONS_TURNED_OFF)
+        note(KEY_LAST_KNOWN_ALARM_ACCESS, alarmAccess, hasScheduledProfiles, TamperLogEntry.Kind.ALARM_ACCESS_REVOKED)
+        note(KEY_LAST_KNOWN_LOCK_SCREEN_ALARM, lockScreenAlarm, hasAlarmProfiles, TamperLogEntry.Kind.LOCK_SCREEN_ALARM_TURNED_OFF)
+        note(KEY_LAST_KNOWN_NOTIFICATIONS, notifications, hasAlarmProfiles, TamperLogEntry.Kind.NOTIFICATIONS_TURNED_OFF)
+    }
+
+    /**
+     * Something still off with no entry left for it — the log was cleared, or it was off before
+     * Child Mode — gets one, so the log always has the button to turn it back on (iOS 48ba661).
+     */
+    @Synchronized
+    fun logIfMissing(kind: TamperLogEntry.Kind) {
+        if (!isChildMode || tamperLog.any { it.type == kind }) return
+        logTamper(kind)
     }
 
     fun checkForClockChange() {

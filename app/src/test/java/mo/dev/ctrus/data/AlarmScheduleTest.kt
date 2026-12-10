@@ -86,9 +86,9 @@ class AlarmScheduleTest {
     }
 
     @Test
-    fun switchingToAlarmDropsTheDuration() {
-        val draft = ProfileDraft(strategyId = StrategyIds.SCHEDULE, scheduleDurationHours = 2).withStrategy(StrategyIds.ALARM)
-        assertNull(draft.scheduleDurationHours)
+    fun switchingToAlarmKeepsTheSchedule() {
+        val draft = ProfileDraft(strategyId = StrategyIds.SCHEDULE, scheduleDays = setOf(DayOfWeek.MONDAY)).withStrategy(StrategyIds.ALARM)
+        assertEquals(setOf(DayOfWeek.MONDAY), draft.scheduleDays)
         assertTrue(draft.useSchedule)
         assertFalse(draft.copy(scheduleDays = emptySet()).hasValidSchedule)
         assertTrue(draft.copy(isOneTimeAlarm = true).hasValidSchedule)

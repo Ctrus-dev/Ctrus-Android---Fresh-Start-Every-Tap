@@ -49,9 +49,24 @@ class ChildModeTest {
     }
 
     @Test
-    fun fixedDurationEndsAtItsDuration() {
+    fun oldScheduleDurationIsIgnored() {
+        // Schedule mode dropped its duration (iOS 5db26b4): it runs until the next session.
         val plan = ChildSessionLimit.plan(scheduleProfile(durationInHours = 2), date(2, 22).toInstant(), zone)
-        assertEquals(ChildSessionLimit.Plan(2 * hour, makesWayForNextSession = false), plan)
+        assertEquals(ChildSessionLimit.Plan(24 * hour - 5 * 60_000, makesWayForNextSession = true), plan)
+    }
+
+    @Test
+    fun nfcEndTimeEndsAtThatTime() {
+        val profile = BlockedProfileEntity(
+            name = "Night",
+            blockingStrategyId = StrategyIds.NFC,
+            strategyData = mo.dev.ctrus.data.StrategyTimerData(endHour = 7, endMinute = 0).encode(),
+        )
+        // Started at 22:00, so it ends at 07:00 the next day — computed in the system zone,
+        // so the start is taken in it too.
+        val start = ZonedDateTime.of(2026, 11, 2, 22, 0, 0, 0, ZoneId.systemDefault()).toInstant()
+        val plan = ChildSessionLimit.plan(profile, start, zone)
+        assertEquals(ChildSessionLimit.Plan(9 * hour, makesWayForNextSession = false), plan)
     }
 
     @Test

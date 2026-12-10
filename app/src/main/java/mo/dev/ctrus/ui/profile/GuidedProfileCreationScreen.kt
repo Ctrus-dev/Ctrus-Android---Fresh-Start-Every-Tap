@@ -62,6 +62,7 @@ private enum class GuidedStep(
     APPS(R.string.guided_step_apps, R.string.guided_intro_title_apps, R.string.guided_intro_desc_apps),
     DOMAINS(R.string.guided_step_websites, R.string.guided_intro_title_websites, R.string.guided_intro_desc_websites),
     STRICT_UNLOCKS(R.string.guided_step_unlocks, R.string.guided_intro_title_unlocks, R.string.guided_intro_desc_unlocks),
+    END_TIME(R.string.guided_step_end, R.string.guided_intro_title_end, R.string.guided_intro_desc_end),
     SCHEDULE(R.string.guided_step_schedule, R.string.guided_intro_title_schedule, R.string.guided_intro_desc_schedule),
     BREAKS(R.string.guided_step_breaks, R.string.guided_intro_title_breaks, R.string.guided_intro_desc_breaks),
     STRICT_SAFEGUARDS(R.string.guided_step_protection, R.string.guided_intro_title_protection, R.string.guided_intro_desc_protection),
@@ -94,6 +95,7 @@ fun GuidedProfileCreationScreen(
     val steps = buildList {
         add(GuidedStep.NAME)
         add(GuidedStep.STRATEGY)
+        if (draft.useEndTime) add(GuidedStep.END_TIME)
         if (draft.useSchedule) add(GuidedStep.SCHEDULE)
         addAll(listOf(GuidedStep.APPS, GuidedStep.DOMAINS, GuidedStep.STRICT_UNLOCKS, GuidedStep.BREAKS, GuidedStep.STRICT_SAFEGUARDS, GuidedStep.REVIEW))
     }
@@ -214,6 +216,7 @@ private fun StepContent(
         GuidedStep.APPS -> AppsFields(draft, onDraftChange, disabled = false)
         GuidedStep.DOMAINS -> DomainsFields(draft, onDraftChange, disabled = false)
         GuidedStep.STRICT_UNLOCKS -> PhysicalUnlocksFields(draft, onDraftChange, nfcScanController, disabled = false)
+        GuidedStep.END_TIME -> EndTimeFields(draft, onDraftChange, disabled = false)
         GuidedStep.SCHEDULE -> ScheduleFields(draft, onDraftChange, disabled = false)
         GuidedStep.BREAKS -> BreaksFields(draft, onDraftChange, disabled = false)
         GuidedStep.STRICT_SAFEGUARDS -> SafeguardsFields(draft, onDraftChange, disabled = false)
@@ -253,6 +256,7 @@ private fun ReviewContent(draft: ProfileDraft, availableStrategies: List<Blockin
         ReviewRow(stringResource(R.string.guided_review_strategy), strategyName)
         ReviewRow(stringResource(R.string.guided_review_apps), appsSummary)
         ReviewRow(stringResource(R.string.guided_review_domains), domainsSummary)
+        if (draft.useEndTime) ReviewRow(stringResource(R.string.end_time_title), endTimeSummary(draft))
         scheduleSummary?.let { ReviewRow(stringResource(R.string.guided_review_schedule), it) }
         if (draft.useAlarm) ReviewRow(stringResource(R.string.alarm_snooze), snoozeSummary(draft))
         ReviewRow(stringResource(R.string.guided_review_breaks), breaksSummary)
