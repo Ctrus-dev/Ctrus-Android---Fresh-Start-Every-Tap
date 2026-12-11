@@ -25,6 +25,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
@@ -195,11 +196,20 @@ fun ChildModeSetupScreen(
             .windowInsetsPadding(WindowInsets.navigationBars)
             .imePadding(),
     ) {
-        Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
             GlassIconButton(
                 onClick = ::goBack,
                 icon = Icons.AutoMirrored.Filled.ArrowBack,
                 contentDescription = stringResource(R.string.guided_back_content_description),
+            )
+            // Leaves setup from any step, as profile creation does (iOS fd532c7).
+            GlassIconButton(
+                onClick = onCancel,
+                icon = Icons.Filled.Close,
+                contentDescription = stringResource(R.string.guided_cancel_content_description),
             )
         }
 

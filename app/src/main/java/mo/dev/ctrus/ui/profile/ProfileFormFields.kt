@@ -494,6 +494,15 @@ fun ScheduleFields(draft: ProfileDraft, onDraftChange: (ProfileDraft) -> Unit, d
 fun EndTimeFields(draft: ProfileDraft, onDraftChange: (ProfileDraft) -> Unit, disabled: Boolean) {
     val context = LocalContext.current
     var showPicker by remember { mutableStateOf(false) }
+    // Two options, one always on: turning either off turns the other on (iOS 4f9e6fc).
+    CustomToggleRow(
+        title = stringResource(R.string.end_time_only_ctrus),
+        description = stringResource(R.string.end_time_only_ctrus_desc),
+        checked = !draft.endsAtTime,
+        enabled = !disabled,
+        onCheckedChange = { onDraftChange(draft.copy(endsAtTime = !it)) },
+    )
+    SettingsDivider()
     CustomToggleRow(
         title = stringResource(R.string.end_time_toggle),
         description = stringResource(R.string.end_time_toggle_desc),
@@ -504,7 +513,7 @@ fun EndTimeFields(draft: ProfileDraft, onDraftChange: (ProfileDraft) -> Unit, di
     if (draft.endsAtTime) {
         SettingsDivider()
         SettingsRow(
-            title = stringResource(R.string.end_time_title),
+            title = stringResource(R.string.end_time_ends_at),
             onClick = if (disabled) null else ({ showPicker = true }),
             trailing = {
                 Text(
