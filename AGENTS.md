@@ -391,7 +391,7 @@ DeviceActivityCenter, and AlarmManager doesn't need one. Pieces:
 - **No duration (iOS `5db26b4`)**: Schedule mode always runs until the Ctrus is scanned and its
   clock counts up. The old 1–4 h `ProfileSchedule.durationInHours` is only kept so stored
   schedules decode; it's ignored and dropped on the next save. Don't add a technical end time.
-- **Ctrus NFC end time (iOS `5db26b4`, `4f9e6fc`)**: two options, one always on, "Only With Your Ctrus" or "At a Set Time" (`EndTimeFields`: an
+- **Ctrus NFC end time (iOS `5db26b4`, `4f9e6fc`)**: two options, one always on, "Only with Your Ctrus" or "At a Set Time" (`EndTimeFields`: an
   End Time section under Strategy in Edit, and an End step right after Method in the wizard, with
   an End Time row in Review). Stored as `StrategyTimerData` JSON in the profile's `strategyData`.
   `fixedSessionDurationMillis` gives a session's length from its own start (until the next

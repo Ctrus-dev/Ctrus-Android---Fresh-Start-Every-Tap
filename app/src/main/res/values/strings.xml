@@ -569,7 +569,7 @@
         <item quantity="one">%1$d minute</item>
         <item quantity="other">%1$d minutes</item>
     </plurals>
-    <string name="end_time_only_ctrus">Only With Your Ctrus</string>
+    <string name="end_time_only_ctrus">Only with Your Ctrus</string>
     <string name="end_time_only_ctrus_desc">The session runs until you scan your Ctrus.</string>
     <string name="end_time_ends_at">Ends At</string>
     <string name="end_time_toggle">At a Set Time</string>
