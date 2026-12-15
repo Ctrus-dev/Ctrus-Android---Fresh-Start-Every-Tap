@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Placed at 2x2, like iOS's systemSmall, and resizable both ways (Android's 2x2 cells are often
-     wider than tall, so 3x2/2x3 can look better); the Ctrus stays centred and scales to the shorter
+<!-- Placed at 3x2 (Android's 2x2 cells are often wider than tall, so 2x2 doesn't read as square like
+     iOS's systemSmall) and resizable both ways down to 2x2; the Ctrus stays centred and scales to the shorter
      side. Nothing changes on its own: the app updates it when the theme changes, so there's no
      periodic update. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/widget_description"
     android:initialLayout="@layout/widget_ctrus"
-    android:minWidth="110dp"
+    android:minWidth="180dp"
     android:minHeight="110dp"
-    android:targetCellWidth="2"
+    android:targetCellWidth="3"
     android:targetCellHeight="2"
     android:previewImage="@drawable/widget_preview"
     android:minResizeWidth="110dp"

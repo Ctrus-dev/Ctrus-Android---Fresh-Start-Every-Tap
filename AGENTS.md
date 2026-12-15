@@ -775,7 +775,7 @@ iOS). **Not yet visually verified on a device/emulator** — compiles clean, but
 looked at the rendered model yet; check on first run that it appears, rotates smoothly, and
 recolors correctly when the theme changes in Settings.
 
-**Widget (iOS `48ba661`)**: `widget/CtrusWidgetProvider`, a plain `AppWidgetProvider` placed at 2×2 and resizable both ways, the Ctrus centred (no
+**Widget (iOS `48ba661`)**: `widget/CtrusWidgetProvider`, a plain `AppWidgetProvider` placed at 3×2 and resizable both ways (down to 2×2), the Ctrus centred (no
 Glance): the Ctrus rendered from the 3D model (`drawable-nodpi/ctrus_3d_*.png`, copied from iOS's
 `CtrusWidget/Assets.xcassets/Ctrus3D*.imageset`) on the theme's pastel, with the launcher's corner
 radius on 12+. Tapping it opens the app; `ThemeManager.select` updates it, nothing else does.
