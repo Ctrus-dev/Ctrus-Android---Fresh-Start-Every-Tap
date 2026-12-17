@@ -94,7 +94,7 @@ class AlarmService : Service() {
             // over it, so it never gets in the way of calling for help. Only a real call silences
             // it: the dialer just left open would otherwise be a way to quiet the alarm.
             setPaused(isInCall())
-            if (isPhoneAppInFront()) hiddenSince = 0L else bringAlarmScreenBack(profileId, now)
+            if (isPhoneAppInFront() || isCtrusSiteInFront()) hiddenSince = 0L else bringAlarmScreenBack(profileId, now)
             if (now - lastSparesPush >= 30_000) {
                 lastSparesPush = now
                 WakeAlarmManager.keepSparesAhead(app, profileId)
@@ -114,6 +114,17 @@ class AlarmService : Service() {
         if (isInCall()) return true
         val front = ForegroundApp.packageName ?: return false
         return BlockSafetyPolicy.isPhoneOrEmergency(this, front)
+    }
+
+    /**
+     * A browser on a ctrus.pt page (recover.ctrus.pt, getting an unlock code), its keyboard
+     * included: bringing the alarm screen back every few seconds made the code hard to get.
+     * The sound goes on.
+     */
+    private fun isCtrusSiteInFront(): Boolean {
+        val browser = ForegroundApp.ctrusSiteBrowser ?: return false
+        val front = ForegroundApp.packageName ?: return false
+        return front == browser || BlockSafetyPolicy.isEnabledKeyboard(this, front)
     }
 
     private fun setPaused(pause: Boolean) {
@@ -274,7 +285,7 @@ class AlarmService : Service() {
         var isRunning = false
             private set
 
-        /** Until when Ctrus itself sent the user elsewhere (NFC settings), so it isn't brought back. */
+        /** Until when Ctrus itself sent the user elsewhere (NFC settings, recover.ctrus.pt), so it isn't brought back. */
         @Volatile
         private var heldBackUntil = 0L
 

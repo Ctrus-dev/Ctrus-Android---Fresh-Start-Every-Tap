@@ -642,7 +642,14 @@ private fun CtrusNavHost(
                     coroutineScope.launch { app.preferences.setSelectedAppIcon(icon) }
                 },
                 onDismiss = { showSettings = false },
-                onOpenUrl = { url -> context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) },
+                onOpenUrl = { url ->
+                    // Gives the page time to load before the service can see it's a Ctrus site
+                    // (or covers a browser it can't read), so the alarm screen doesn't cover it.
+                    if (mo.dev.ctrus.blocking.BlockSafetyPolicy.isProtectedDomain(Uri.parse(url).host.orEmpty())) {
+                        mo.dev.ctrus.alarm.AlarmService.holdAlarmScreenBack(60_000L)
+                    }
+                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                },
                 remainingRecoveryUnlocks = remainingUnlocks,
                 recoveryResetDateMillis = recoveryResetDateMillis,
                 useLeftHandedLayout = useLeftHandedLayout,

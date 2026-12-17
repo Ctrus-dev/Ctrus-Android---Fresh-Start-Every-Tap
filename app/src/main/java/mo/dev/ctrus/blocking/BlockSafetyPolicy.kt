@@ -129,7 +129,7 @@ object BlockSafetyPolicy {
     // Not cached with the others: keyboards can be added or switched at any time. Settings.Secure
     // reads are served from a local cache, so this is cheap enough for every event.
     // ENABLED_INPUT_METHODS is "pkg/.Service:pkg2/.Service;subtype…".
-    private fun isEnabledKeyboard(context: Context, packageName: String): Boolean {
+    fun isEnabledKeyboard(context: Context, packageName: String): Boolean {
         val resolver = context.contentResolver
         val ids = listOfNotNull(
             runCatching { Settings.Secure.getString(resolver, Settings.Secure.ENABLED_INPUT_METHODS) }.getOrNull(),

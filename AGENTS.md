@@ -554,7 +554,9 @@ ending the session. Never ends on a timer (`durationInHours` always null); break
   sound and vibration pause until it ends, and with the dialer/emergency dialer/SOS in front
   (`BlockSafetyPolicy.isPhoneOrEmergency`, from the service's `ForegroundApp`) the screen isn't
   brought back but the sound goes on (an open dialer mustn't quiet the alarm). `openNfcSettings`
-  holds the bring-back for 60 s so NFC can be turned on. The alarm volume is never touched
+  holds the bring-back for 60 s so NFC can be turned on. Nor is it brought back over a browser on a ctrus.pt page
+  (getting a recover.ctrus.pt unlock code: `ForegroundApp.ctrusSiteBrowser`, read from the address bar,
+  its keyboard included), and opening a ctrus.pt link from Settings holds it 60 s while the page loads. The alarm volume is never touched
   (the user's call: like iOS, it's the phone's own alarm volume).
 Verified on the emulator (API 37): automatic start, ringing over the lock screen, Snooze from the
 alarm screen, notification and card, ringing again after it, re-armed after an app update, slide →

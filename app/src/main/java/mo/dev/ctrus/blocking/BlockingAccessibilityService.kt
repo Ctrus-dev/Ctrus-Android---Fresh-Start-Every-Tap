@@ -149,12 +149,15 @@ class BlockingAccessibilityService : AccessibilityService() {
     /** Per-site blocking: reads the open browser's address bar and blocks the site if needed. */
     private fun checkBrowserSite(root: android.view.accessibility.AccessibilityNodeInfo, packageName: String) {
         if (!BrowserUrlReader.isSupportedBrowser(packageName)) return
-        if (!BlockingStateHolder.state.value.isBlocking) return
+        // Also read while an alarm rings, so its screen isn't brought back over recover.ctrus.pt.
+        if (!BlockingStateHolder.state.value.isBlocking && !mo.dev.ctrus.alarm.AlarmService.isRunning) return
         // The active window isn't always the one with the address bar: a browser's own dialogs
         // (e.g. Chrome's "notifications make things easier" prompt) sit on top of the page. So
         // every on-screen window of that browser is searched, the active one first.
         val roots = listOf(root) + windows.mapNotNull { it.root }.filter { it.packageName?.toString() == packageName && it != root }
         val host = roots.firstNotNullOfOrNull { BrowserUrlReader.readHost(it, packageName) } ?: return
+        ForegroundApp.ctrusSiteBrowser = packageName.takeIf { BlockSafetyPolicy.isProtectedDomain(host) }
+        if (!BlockingStateHolder.state.value.isBlocking) return
         if (host == lastCheckedHost) return
         lastCheckedHost = host
         val decision = BlockDecisionEngine.decideSite(packageName, host)
@@ -759,4 +762,10 @@ class BlockingAccessibilityService : AccessibilityService() {
 /** The app whose window last came to the front, as the service saw it (null when it isn't running). */
 object ForegroundApp {
     @Volatile var packageName: String? = null
+
+    /**
+     * The browser last seen on a ctrus.pt page (recover.ctrus.pt, for an unlock code), else null.
+     * Kept while its address bar is being typed in, since it can't be read then.
+     */
+    @Volatile var ctrusSiteBrowser: String? = null
 }
