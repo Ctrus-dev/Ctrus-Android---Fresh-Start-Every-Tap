@@ -44,7 +44,8 @@ class ScheduleSkipTest {
         val skip = ScheduleSkip(skipUntil = date(6, 0, 0).toInstant())
         assertTrue(skip.isActive(date(6, 23, 59).toInstant(), zone))
         assertFalse(skip.isActive(date(7, 0, 0).toInstant(), zone))
-        assertNull(skip.clearingExpired(date(7, 0, 1).toInstant(), zone).skipUntil)
+        assertEquals(skip, skip.clearingExpired(date(7, 7, 0).toInstant(), zone))
+        assertNull(skip.clearingExpired(date(8, 0, 1).toInstant(), zone).skipUntil)
     }
 
     @Test
@@ -52,7 +53,18 @@ class ScheduleSkipTest {
         val skip = ScheduleSkip(skipNextOccurrence = date(2, 22, 50).toInstant())
         assertTrue(skip.isActive(date(2, 23, 30).toInstant(), zone))
         assertFalse(skip.isActive(date(3, 0, 1).toInstant(), zone))
-        assertNull(skip.clearingExpired(date(3, 0, 1).toInstant(), zone).skipNextOccurrence)
+        assertNull(skip.clearingExpired(date(4, 0, 1).toInstant(), zone).skipNextOccurrence)
+    }
+
+    @Test
+    fun skipBeforeMidnightStillSkipsWhenTheAppOpensNextMorning() {
+        val alarmSchedule = ProfileSchedule(days = listOf(DayOfWeek.MONDAY.value), startHour = 22, startMinute = 50, alarmHour = 7, alarmMinute = 0)
+        val skip = ScheduleSkip(skipNextOccurrence = date(2, 22, 50).toInstant())
+        val morning = date(3, 7, 5)
+        val kept = skip.clearingExpired(morning.toInstant(), zone)
+        assertEquals(skip, kept)
+        assertNull(alarmSchedule.currentAlarmOccurrenceStart(morning, graceMillis = 30 * 60 * 1000L, skip = kept))
+        assertNull(skip.clearingExpired(date(4, 0, 1).toInstant(), zone).skipNextOccurrence)
     }
 
     @Test

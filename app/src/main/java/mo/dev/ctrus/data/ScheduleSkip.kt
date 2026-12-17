@@ -33,10 +33,17 @@ data class ScheduleSkip(
     fun isActive(now: Instant = Instant.now(), zone: ZoneId = ZoneId.systemDefault()): Boolean =
         isNextOccurrenceSkipActive(now, zone) || isSkipUntilActive(now, zone)
 
-    fun clearingExpired(now: Instant = Instant.now(), zone: ZoneId = ZoneId.systemDefault()): ScheduleSkip = ScheduleSkip(
-        skipNextOccurrence = skipNextOccurrence.takeIf { isNextOccurrenceSkipActive(now, zone) },
-        skipUntil = skipUntil.takeIf { isSkipUntilActive(now, zone) },
-    )
+    // Stored a day longer than it shows as active (iOS 91fb2b1): an alarm mode session that starts
+    // before midnight rings the next morning, and the app would start that occurrence as a missed
+    // one, alarm and all, if the skip covering it were already gone. [skips] matches on the start's
+    // day, so keeping it around doesn't touch the next occurrence.
+    fun clearingExpired(now: Instant = Instant.now(), zone: ZoneId = ZoneId.systemDefault()): ScheduleSkip {
+        val yesterday = now.atZone(zone).minusDays(1).toInstant()
+        return ScheduleSkip(
+            skipNextOccurrence = skipNextOccurrence.takeIf { isNextOccurrenceSkipActive(yesterday, zone) },
+            skipUntil = skipUntil.takeIf { isSkipUntilActive(yesterday, zone) },
+        )
+    }
 
     companion object {
         /** "Skip until…" offers today and the next 30 days. */
